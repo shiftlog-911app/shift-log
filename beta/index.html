@@ -90,6 +90,16 @@ section h2{font-family:var(--display);font-weight:600;font-size:15px;letter-spac
 .sheet .row span{min-width:0}
 .sheet .other{display:block;font-family:var(--body);font-size:12px;color:var(--muted);margin-top:2px}
 .sheetbar{display:flex;justify-content:flex-end;margin-top:8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:var(--panel);border:0;border-left:1px solid var(--line);padding:6px 10px;font-size:13px;font-weight:500;color:var(--muted)}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--tile-hit);color:var(--ink)}
+.career .row{justify-content:space-between}
+.career .row b{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.career .head{font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.1em;text-transform:uppercase;background:var(--tile)}
+.acct-line{margin:10px 0 0}
+.acct-status{font-size:13px;color:var(--muted)}
+.code-in{font-family:var(--mono);font-size:28px !important;text-align:center;letter-spacing:.2em}
 .ghost{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:14px;font-weight:500}
 .ghost.armed{border-color:var(--warn);color:var(--warn)}
 .toast{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:14px;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.25)}
@@ -226,6 +236,97 @@ body.rpt-open{overflow:hidden}
   body.rpt-open .paper-box svg{width:11in;height:8.45in}
 }
 @media (prefers-reduced-motion:reduce){.tw{transition:none}}
+/* Bottom tab bar (phone) / side rail (computer). Room for more tabs later: Mileage, Passwords, Tiles. */
+:root{--tabh:calc(62px + env(safe-area-inset-bottom,0px))}
+.wrap{padding-bottom:calc(32px + var(--tabh))}
+.toast{bottom:calc(12px + var(--tabh))}
+.copybar{bottom:var(--tabh)}
+.tabbar{position:fixed;z-index:15;left:0;right:0;bottom:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--panel);border-top:1px solid var(--line);padding:0 max(4px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(4px,env(safe-area-inset-left,0px));box-shadow:0 -4px 18px rgba(0,0,0,.12)}
+.tabbar button{position:relative;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;padding:6px 2px;color:var(--muted);font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.07em;text-transform:uppercase}
+.tabbar svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button[aria-selected="true"]{color:var(--accent)}
+.tabbar button[aria-selected="true"]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+body.typing .tabbar{display:none}
+body.typing{--tabh:0px}
+@media (min-width:900px){
+  :root{--tabh:0px}
+  body{padding-left:104px}
+  .tabbar{top:0;right:auto;width:104px;grid-auto-flow:row;grid-auto-rows:min-content;grid-auto-columns:auto;align-content:start;gap:6px;border-top:0;border-right:1px solid var(--line);box-shadow:none;padding:calc(18px + env(safe-area-inset-top,0px)) 10px 10px}
+  .tabbar button{border-radius:10px;min-height:72px}
+  .tabbar button:hover{background:var(--tile)}
+  .tabbar button[aria-selected="true"]{background:var(--tile-hit)}
+  .tabbar button[aria-selected="true"]::before{top:16%;bottom:16%;left:0;right:auto;width:3px;height:auto;border-radius:0 3px 3px 0}
+  body.typing .tabbar{display:grid}
+}
+/* Shift calendar */
+.modal form{max-height:calc(100vh - 32px);overflow:auto;-webkit-overflow-scrolling:touch}
+#entryBox,#offBox{z-index:22}
+.modal select,.cal-in{font:inherit;font-size:16px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-width:0}
+.cal-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cal-fields label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.calhead,.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calhead span{text-align:center;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.cd{min-height:58px;border:1px solid var(--line);border-radius:8px;background:var(--panel);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:2px;padding:4px 5px;text-align:left;min-width:0;overflow:hidden}
+.cd.blank{visibility:hidden}
+.cd .n{font-family:var(--mono);font-weight:600;font-size:14px;line-height:1.1}
+.cd.work{background:var(--tile-hit);border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.cd.today{box-shadow:inset 0 0 0 2px var(--accent)}
+.cd.past:not(.work){color:var(--muted)}
+.cd .tags{display:flex;flex-wrap:wrap;gap:2px;align-items:center;min-height:14px}
+.tg{font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.04em;line-height:1;padding:2px 4px;border-radius:4px;white-space:nowrap}
+.tg.ot{background:var(--accent);color:var(--accent-ink)}
+.tg.sw{background:var(--ink);color:var(--bg)}
+.tg.ct{background:var(--good);color:#fff}
+.tg.off{border:1px solid var(--muted);color:var(--muted);padding:1px 3px}
+.tg.lg{font-family:var(--mono);font-weight:600;color:var(--ink);padding:2px 1px}
+.cd.mini{min-height:36px;padding:3px 4px}
+.cal-legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted);align-items:center}
+.cal-legend span{display:inline-flex;gap:5px;align-items:center}
+.sw-box{display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--tile-hit);border:1px solid color-mix(in srgb,var(--accent) 50%,var(--line))}
+.rot-row{display:flex;flex-direction:column;align-items:stretch;gap:4px;width:100%;padding:12px;border:0;border-top:1px solid var(--line);background:none;text-align:left}
+.rot-row:first-child{border-top:0}
+.rot-row:hover{background:var(--tile)}
+.rot-row b{font-size:15px}
+.rot-row .aka{font-size:12px;color:var(--accent);font-weight:600}
+.rot-row .ds{font-size:13px;color:var(--muted)}
+.strip{display:flex;flex-wrap:wrap;gap:2px;margin-top:4px}
+.strip i{width:9px;height:13px;border-radius:2px;background:var(--line)}
+.strip i.on{background:var(--accent)}
+.cyc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cyc button{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-family:var(--mono);font-size:12px;color:var(--muted)}
+.cyc button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.choice button{min-height:46px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-weight:600;font-size:14px;padding:6px}
+.choice button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.day-st{font-size:13px;color:var(--muted);margin:-6px 0 0}
+.dlogs .row{font-size:14px}
+.dlogs .x{white-space:nowrap}
+.eline{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.eline:first-child{border-top:0}
+.eline span{flex:1;min-width:0;font-size:15px}
+.eline b{font-family:var(--mono);font-size:18px;min-width:30px;text-align:center}
+.eline button{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:20px;font-weight:600}
+.otsum .row{justify-content:space-between}
+.otsum .row b{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.otsum .row.zero{color:var(--muted)}
+.otsum .head{font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.1em;text-transform:uppercase;background:var(--tile)}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.big3 div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:2px}
+.big3 b{font-family:var(--mono);font-size:24px;line-height:1.1}
+.big3 small{font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+/* Court dates */
+.courtcard{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px}
+.courtcard .cc{min-width:0;display:flex;flex-direction:column;gap:2px}
+.courtcard small{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.courtcard b{font-family:var(--display);font-size:20px;line-height:1.15}
+.courtcard .sub2{font-size:13px;color:var(--muted)}
+.courtcard.unset b{font-size:16px;color:var(--muted)}
+.courtcard.stale{border-left-color:var(--warn)}
+.courtcard .ghost{white-space:nowrap}
+.tg.cr{background:var(--warn);color:#fff}
+#courtBox,#citeBox{z-index:22}
+.courts .row{font-size:14px}
+.courts .what{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -238,19 +339,16 @@ body.rpt-open{overflow:hidden}
     <div class="today"><span id="todayCount">0</span><small>This shift</small></div>
   </header>
 
-  <div class="betabar" id="betaBar" hidden><b>Beta</b><span>Test version. Its log is separate from your real Shift Log.</span></div>
+  <div class="betabar" id="betaBar" hidden><b>Beta</b><span id="betaText">Test version. Its log is separate from your real Shift Log.</span></div>
 
-  <nav class="tabs three" role="tablist" aria-label="Sections">
-    <button type="button" role="tab" id="tabLog" aria-selected="true" aria-controls="logView">Log</button>
-    <button type="button" role="tab" id="tabNotes" aria-selected="false" aria-controls="notesView">Notes</button>
-    <button type="button" role="tab" id="tabTpl" aria-selected="false" aria-controls="tplView">Templates</button>
-  </nav>
 
   <div class="view" id="logView" role="tabpanel" aria-labelledby="tabLog">
   <div class="banner" id="installTip" hidden>
     <span id="installText">Add this to your Home Screen: tap Share, then <b>Add to Home Screen</b>. Open Shift Log from that icon from then on.</span>
     <button type="button" id="installClose" aria-label="Hide tip">✕</button>
   </div>
+
+  <div class="courtcard" data-cite><div class="cc"><small>Court date for citations</small><b>Not set</b><span class="sub2"></span></div><button class="ghost" type="button">Set</button></div>
 
   <div class="shiftbar" id="shiftBar">
     <div class="st"><span class="dot"></span><div><b id="shiftState">Off shift</b><small id="shiftSince">Tap Start when you go on duty</small></div></div>
@@ -289,7 +387,7 @@ body.rpt-open{overflow:hidden}
     <div class="list" id="recent"></div>
   </section>
 
-  <section>
+  <section id="reviewSec">
     <div class="month">
       <h2>Monthly review</h2>
       <div class="nav">
@@ -302,9 +400,26 @@ body.rpt-open{overflow:hidden}
     <div class="sheetbar"><button class="ghost" id="printBtn" type="button">Print report</button><button class="ghost" id="copy" type="button">Copy numbers</button></div>
   </section>
 
+  <section id="careerSec">
+    <div class="month">
+      <h2>Career stats</h2>
+      <div class="seg" role="group" aria-label="Time span">
+        <button type="button" data-span="month" aria-pressed="false">Month</button>
+        <button type="button" data-span="year" aria-pressed="true">Year</button>
+        <button type="button" data-span="all" aria-pressed="false">All time</button>
+      </div>
+    </div>
+    <div class="list career" id="career"></div>
+  </section>
+
+  <details id="acctBox">
+    <summary>Account &amp; sync</summary>
+    <div id="acctBody"></div>
+  </details>
+
   <details id="dataBox">
     <summary>Backup &amp; your data</summary>
-    <p>Your log lives only on this phone. Nothing is sent anywhere, and nobody else can see it. If you delete the app or clear Safari's website data, the log is gone, so save a backup now and then. Backups include your notes pages and your own report templates, and private pages stay locked inside the backup. Anything typed into a template's blanks is never in a backup.</p>
+    <p id="dataText">Your log lives only on this phone. Nothing is sent anywhere, and nobody else can see it. If you delete the app or clear Safari's website data, the log is gone, so save a backup now and then. Backups include your notes pages and your own report templates, and private pages stay locked inside the backup. Anything typed into a template's blanks is never in a backup.</p>
     <div class="acts-row">
       <button class="ghost" id="backupBtn" type="button">Save a backup</button>
       <button class="ghost" id="restoreBtn" type="button">Restore a backup</button>
@@ -423,8 +538,87 @@ body.rpt-open{overflow:hidden}
     </div>
   </div>
 
+  <div class="view" id="calView" role="tabpanel" aria-labelledby="tabCal" hidden>
+    <div class="view" id="setPick" hidden>
+      <div class="notes-head"><h2>Pick your rotation</h2><button class="ghost" id="setCancel" type="button" hidden>Cancel</button></div>
+      <p class="hint" style="margin-top:-8px">Pick the schedule you work. Your regular work days fill in on the calendar, and you can change it any time. "On" means work days and "off" means days off.</p>
+      <div class="view" id="rotList" style="gap:14px"></div>
+    </div>
+    <div class="view" id="setCustom" hidden>
+      <div class="pagebar"><button class="ghost" id="custBack" type="button">‹ All rotations</button></div>
+      <div class="tpl-head"><h2>Build your own</h2><small>Tap each day you work. Gray days are days off.</small></div>
+      <div class="cal-fields"><label for="custLen">Days before it repeats<input class="cal-in" id="custLen" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="14"></label></div>
+      <div class="cyc" id="custDays"></div>
+      <p class="err" id="custErr" hidden style="color:var(--warn);font-size:13px;margin:0"></p>
+      <div class="edit-acts"><button class="btn" id="custNext" type="button">Next</button></div>
+    </div>
+    <div class="view" id="setAlign" hidden>
+      <div class="pagebar"><button class="ghost" id="alignBack" type="button">‹ All rotations</button></div>
+      <div class="tpl-head"><h2 id="alignName"></h2><small id="alignDesc"></small></div>
+      <div class="tpl-note" style="border-left-color:var(--accent)"><b>Line it up with your real days</b>Shaded days are work days. Tap the arrows until they match the days you actually work.</div>
+      <div class="month"><button class="ghost" id="alignEarly" type="button">‹ Earlier</button><strong id="alignMoved" style="font-family:var(--display);font-size:17px;text-align:center"></strong><button class="ghost" id="alignLate" type="button">Later ›</button></div>
+      <div class="calhead" id="alignHead"></div>
+      <div class="calgrid" id="alignGrid"></div>
+      <div class="cal-fields">
+        <label for="alignHours">Shift length (hours)<input class="cal-in" id="alignHours" inputmode="decimal" maxlength="4"></label>
+        <label for="alignStart">Shift starts<input class="cal-in" id="alignStart" type="time" value="06:00"></label>
+      </div>
+      <div class="edit-acts"><button class="btn" id="alignSave" type="button">Save rotation</button></div>
+    </div>
+
+    <div class="view" id="calMain" hidden>
+      <div class="courtcard" data-cite><div class="cc"><small>Court date for citations</small><b>Not set</b><span class="sub2"></span></div><button class="ghost" type="button">Set</button></div>
+      <div class="month">
+        <h2>Shift calendar</h2>
+        <div class="nav">
+          <button id="calPrev" type="button" aria-label="Previous month">‹</button>
+          <strong id="calMonth">—</strong>
+          <button id="calNext" type="button" aria-label="Next month">›</button>
+        </div>
+      </div>
+      <div>
+        <div class="calhead" id="calHead"></div>
+        <div class="calgrid" id="calGrid" style="margin-top:4px"></div>
+      </div>
+      <div class="cal-legend"><span><i class="sw-box"></i>Work day</span><span><i class="tg ot">OT</i>Overtime</span><span><i class="tg sw">SW</i>Shift swap</span><span><i class="tg ct">CT</i>Comp time</span><span><i class="tg off">OFF</i>Took off</span><span><i class="tg cr">CRT</i>Court</span><span><b class="tg lg">5</b>Entries logged</span></div>
+      <p class="hint">Tap any day to see what you logged that shift, fix an entry, or mark overtime.</p>
+
+      <section>
+        <div class="month"><h2>Court dates</h2><button class="ghost" id="courtNew" type="button">Add a subpoena</button></div>
+        <div class="list courts" id="courtList"></div>
+      </section>
+
+      <section>
+        <div class="month">
+          <h2>Overtime</h2>
+          <div class="nav">
+            <button id="otPrev" type="button" aria-label="Previous year">‹</button>
+            <strong id="otYear" style="min-width:70px">—</strong>
+            <button id="otNext" type="button" aria-label="Next year">›</button>
+          </div>
+        </div>
+        <div class="big3" id="otBig"></div>
+        <div class="list otsum" id="otList" style="margin-top:8px"></div>
+      </section>
+
+      <details id="rotBox">
+        <summary>Your rotation</summary>
+        <p id="rotNow"></p>
+        <div class="acts-row"><button class="ghost" id="rotChange" type="button">Change rotation</button></div>
+      </details>
+    </div>
+  </div>
+
+
   <p class="foot" id="verLine">Shift Log v5 · works offline · data stays on this device</p>
 </div>
+
+  <nav class="tabbar" id="tabbar" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" id="tabLog" aria-selected="true" aria-controls="logView"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="18" rx="2"/><path d="M9 3.5h6v3H9zM8.5 11h7M8.5 15h7"/></svg>Log</button>
+    <button type="button" role="tab" id="tabCal" aria-selected="false" aria-controls="calView"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M7.5 14h2M11 14h2M14.5 14h2M7.5 17h2M11 17h2"/></svg>Calendar</button>
+    <button type="button" role="tab" id="tabNotes" aria-selected="false" aria-controls="notesView"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H6.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V9z"/><path d="M14 3.5V9h5.5M8.5 13h7M8.5 16.5h5"/></svg>Notes</button>
+    <button type="button" role="tab" id="tabTpl" aria-selected="false" aria-controls="tplView"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 12.5h3.5M14 12.5h2M8 16h5"/></svg>Templates</button>
+  </nav>
 
 <div class="modal" id="otherBox" hidden>
   <form id="otherForm" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="otherTitle">
@@ -448,6 +642,52 @@ body.rpt-open{overflow:hidden}
     <div class="acts">
       <button class="ghost" type="button" id="bulkCancel">Cancel</button>
       <button class="btn" type="submit" id="bulkGo" disabled>Add</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal" id="signBox" hidden>
+  <form id="signForm" autocomplete="off" novalidate role="dialog" aria-modal="true" aria-labelledby="signTitle">
+    <h3 id="signTitle">Sign in</h3>
+    <div id="signStep1">
+      <label for="signEmail">Your email</label>
+      <input id="signEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" enterkeyhint="send">
+      <p class="hint" style="margin:8px 0 0">We'll email you a 6-digit code. No password to remember.</p>
+    </div>
+    <div id="signStep2" hidden>
+      <label for="signCode" id="signCodeLabel">Enter the code we emailed you</label>
+      <input id="signCode" class="code-in" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="10" placeholder="000000" enterkeyhint="done">
+      <div class="acts-row"><button class="ghost" type="button" id="signResend">Send a new code</button><button class="ghost" type="button" id="signOther">Use another email</button></div>
+    </div>
+    <p class="err" id="signErr" hidden></p>
+    <div class="acts">
+      <button class="ghost" type="button" id="signCancel">Cancel</button>
+      <button class="btn" type="submit" id="signGo">Send code</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal" id="firstBox" hidden>
+  <form id="firstForm" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="firstTitle">
+    <h3 id="firstTitle">Entries on this phone</h3>
+    <p id="firstText" style="margin:0"></p>
+    <div class="acts">
+      <button class="ghost" type="button" id="firstClear">Clear them</button>
+      <button class="btn" type="submit" id="firstAdd">Add them to my account</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal" id="deptBox" hidden>
+  <form id="deptForm" autocomplete="off" novalidate role="dialog" aria-modal="true" aria-labelledby="deptTitle">
+    <h3 id="deptTitle">Join your department</h3>
+    <label for="deptCode">Department code</label>
+    <input id="deptCode" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="40" placeholder="Code from your department" enterkeyhint="done">
+    <p class="hint" style="margin:0">Your department gives you this code. It turns on your department's monthly form.</p>
+    <p class="err" id="deptErr" hidden></p>
+    <div class="acts">
+      <button class="ghost" type="button" id="deptCancel">Cancel</button>
+      <button class="btn" type="submit" id="deptGo">Join</button>
     </div>
   </form>
 </div>
@@ -507,11 +747,100 @@ body.rpt-open{overflow:hidden}
   </div>
 </div>
 
+<div class="modal" id="dayBox" hidden>
+  <form id="dayForm" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="dayTitle">
+    <h3 id="dayTitle">Day</h3>
+    <p class="day-st" id="daySt"></p>
+    <div><label id="dayKindLabel">What was this day?</label><div class="choice" id="dayKinds" style="margin-top:4px"></div></div>
+    <div class="cal-fields" id="dayHoursWrap"><label for="dayHours" id="dayHoursLabel">Hours<input class="cal-in" id="dayHours" inputmode="decimal" maxlength="5"></label></div>
+    <div id="dayWithWrap"><label for="dayWith">Swapped with (optional)</label><input id="dayWith" maxlength="40" autocapitalize="words" placeholder="Who you swapped with"></div>
+    <div id="dayOffWrap"><label for="dayOff">Why were you off?</label><select id="dayOff"><option value="comp">Comp day</option><option value="vacation">Vacation</option><option value="sick">Sick</option><option value="holiday">Holiday</option><option value="swap">Swapped away</option><option value="other">Other</option></select></div>
+    <div class="cal-fields"><label for="dayXot">Extra overtime hours (held over, court, detail)<input class="cal-in" id="dayXot" inputmode="decimal" maxlength="5" placeholder="0"></label></div>
+    <div><label>Court</label><div class="list courts" id="dayCourts" style="margin-top:4px"></div></div>
+    <div class="acts-row" style="margin-top:0"><button class="ghost" id="dayCourtAdd" type="button">Add a subpoena</button></div>
+    <div><label>Logged that shift</label><div class="list dlogs" id="dayLogs" style="margin-top:4px"></div></div>
+    <div class="acts-row" style="margin-top:0"><button class="ghost" id="dayAdd" type="button">Add an entry</button></div>
+    <div class="acts">
+      <button class="ghost" type="button" id="dayCancel">Cancel</button>
+      <button class="btn" type="submit">Done</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal" id="entryBox" hidden>
+  <form id="entryForm" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="entryTitle">
+    <h3 id="entryTitle">Edit entry</h3>
+    <label for="entryAt">When</label>
+    <input id="entryAt" type="datetime-local">
+    <div class="list" style="padding:4px 12px"><div id="entryLines"></div></div>
+    <label for="entryAdd">Add a charge or activity</label>
+    <select id="entryAdd"></select>
+    <div id="entryOtherWrap" hidden><label for="entryOther">What was the Other citation for?</label><input id="entryOther" maxlength="80" autocapitalize="sentences"></div>
+    <p class="err" id="entryErr" hidden></p>
+    <div class="acts">
+      <button class="ghost danger" type="button" id="entryDel" style="margin-right:auto">Remove</button>
+      <button class="ghost" type="button" id="entryCancel">Cancel</button>
+      <button class="btn" type="submit">Save</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal" id="offBox" hidden>
+  <form id="offForm" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="offTitle">
+    <h3 id="offTitle">Day off shift</h3>
+    <p class="say" id="offText" style="margin:0"></p>
+    <div class="choice" id="offKinds"></div>
+    <div id="offWithWrap" hidden><label for="offWith">Who did you swap with? (optional)</label><input id="offWith" maxlength="40" autocapitalize="words" placeholder="Name"></div>
+    <div class="acts">
+      <button class="ghost" type="button" id="offSkip">Skip</button>
+      <button class="btn" type="submit" id="offGo" disabled>Save</button>
+    </div>
+  </form>
+</div>
+
+
+<div class="modal" id="courtBox" hidden>
+  <form id="courtForm" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="courtTitle">
+    <h3 id="courtTitle">Subpoena</h3>
+    <div class="cal-fields">
+      <label for="courtDate">Date<input class="cal-in" id="courtDate" type="date"></label>
+      <label for="courtTime">Time<input class="cal-in" id="courtTime" type="time"></label>
+    </div>
+    <label for="courtNote">Note (optional)</label>
+    <input id="courtNote" maxlength="60" autocapitalize="sentences" placeholder="Which court, room. No names or case numbers.">
+    <div class="cal-fields"><label for="courtOt" id="courtOtLabel">Overtime hours<input class="cal-in" id="courtOt" inputmode="decimal" maxlength="5" placeholder="0"></label></div>
+    <p class="hint" id="courtOtHint" style="margin:-4px 0 0"></p>
+    <p class="err" id="courtErr" hidden></p>
+    <div class="acts">
+      <button class="ghost danger" type="button" id="courtDel" style="margin-right:auto">Remove</button>
+      <button class="ghost" type="button" id="courtCancel">Cancel</button>
+      <button class="btn" type="submit">Save</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal" id="citeBox" hidden>
+  <form id="citeForm" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="citeTitle">
+    <h3 id="citeTitle">Court date for citations</h3>
+    <p class="say" style="margin:0">The court date you write on tickets. It shows at the top of the Log and Calendar until you change it.</p>
+    <div class="cal-fields">
+      <label for="citeDate">Date<input class="cal-in" id="citeDate" type="date"></label>
+      <label for="citeTime">Time (optional)<input class="cal-in" id="citeTime" type="time"></label>
+    </div>
+    <p class="err" id="citeErr" hidden></p>
+    <div class="acts">
+      <button class="ghost danger" type="button" id="citeClear" style="margin-right:auto">Clear</button>
+      <button class="ghost" type="button" id="citeCancel">Cancel</button>
+      <button class="btn" type="submit">Save</button>
+    </div>
+  </form>
+</div>
+
 <div class="toast" id="toast" hidden role="status"><span id="toastMsg"></span><button id="toastUndo" type="button" hidden>Undo</button></div>
 
 <script>
 "use strict";
-const APP_VERSION = "5.3.0";
+const APP_VERSION = "5.5.0";
 
 /* ---------- Categories. Never rename a key: stats are stored by key. ---------- */
 const CATS = [
@@ -739,7 +1068,7 @@ function render(){
       r.innerHTML = `<time></time><div class="what"><div></div><div class="via"></div></div><button class="x" type="button">Remove</button>`;
       r.querySelector("time").textContent = dt.toLocaleDateString(undefined,{month:"numeric",day:"numeric"})+" "+dt.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
       r.querySelector(".what div").textContent = describe(d.items||{}, d.other);
-      r.querySelector(".via").textContent = d.via==="siri" ? "Siri" : d.via==="typed" ? "Typed" : d.via==="count" ? "Count entry" : "Tap";
+      r.querySelector(".via").textContent = viaLabel(d);
       const x = r.querySelector(".x");
       x.addEventListener("click", ()=>{
         if (!x.classList.contains("armed")){ x.classList.add("armed"); x.textContent="Remove?"; setTimeout(()=>{x.classList.remove("armed");x.textContent="Remove";},3000); return; }
@@ -750,6 +1079,10 @@ function render(){
   }
   renderSheet();
   renderStats();
+  renderCareer();
+  renderAcct();
+  renderCite();
+  if (!$("calView").hidden) renderCal();
 }
 
 function otherList(docs){
@@ -848,7 +1181,7 @@ function startShift(){
   const prev = S.shift;
   S.shift = {active:true, startedAt:new Date().toISOString()};
   if (!save()){ S.shift = prev; render(); return false; }
-  render(); return true;
+  markState(); render(); calOnStart(S.shift.startedAt); return true;
 }
 function endShift(){
   const sh = S.shift;
@@ -857,9 +1190,11 @@ function endShift(){
   const t = totals(shiftWindow());
   const prev = sh;
   S.shift = {active:false, startedAt:sh.startedAt, endedAt:now};
-  S.shifts["s"+sh.startedAt.replace(/[^0-9]/g,"").slice(0,14)] = {startedAt:sh.startedAt, endedAt:now, totals:t};
-  if (!save()){ S.shift = prev; render(); return; }
-  render();
+  const sid = "s"+sh.startedAt.replace(/[^0-9]/g,"").slice(0,14);
+  S.shifts[sid] = {startedAt:sh.startedAt, endedAt:now, totals:t};
+  if (!save()){ S.shift = prev; delete S.shifts[sid]; render(); return; }
+  calOnEnd(sh.startedAt, now);
+  markShift(sid); markState(); render();
   toast("Shift ended. Check the recap against your ticket book.");
 }
 
@@ -877,9 +1212,10 @@ function logItems(items, via, said, id){
   const now = new Date();
   const body = {month: monthKey(now), at: now.toISOString(), items: clean, via, said: String(said||"").slice(0,200)};
   if (other) body.other = other;
+  if (A.sess && A.dept && A.dept.id) body.dept = A.dept.id; // the department this was logged under
   S.logs[docId] = body;
   if (!save()){ delete S.logs[docId]; render(); return; }
-  flash(clean); render();
+  markLog(docId); flash(clean); render();
   toast((autoStarted?"Shift started. ":"")+"Logged: "+describe(clean, other), docId);
 }
 
@@ -887,7 +1223,7 @@ function removeDoc(id){
   const d = S.logs[id]; if (!d) return;
   delete S.logs[id];
   if (!save()){ S.logs[id] = d; return; }
-  render(); toast("Removed.");
+  markLog(id); render(); toast("Removed.");
 }
 
 $("shiftBtn").addEventListener("click", ()=>{
@@ -965,6 +1301,13 @@ document.addEventListener("keydown", e=>{
   if (!$("otherBox").hidden) closeOther();
   if (!$("passBox").hidden) closePass();
   if (!$("delBox").hidden) closeDel();
+  if (!$("signBox").hidden) closeSign();
+  if (!$("deptBox").hidden) closeDept();
+  if (!$("entryBox").hidden) return closeEntry();
+  if (!$("courtBox").hidden) return closeCourt();
+  if (!$("citeBox").hidden) return closeCite();
+  if (!$("offBox").hidden) return closeOff();
+  if (!$("dayBox").hidden) closeDay();
 });
 $("otherForm").addEventListener("submit", e=>{
   e.preventDefault();
@@ -995,7 +1338,7 @@ $("copy").addEventListener("click", async ()=>{
 $("backupBtn").addEventListener("click", async ()=>{
   const d = new Date();
   const name = "shift-log-"+(CHANNEL==="beta"?"beta-":"")+"backup-"+d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+".json";
-  const json = JSON.stringify({app:"shift-log", format:1, version:APP_VERSION, exportedAt:d.toISOString(), data:S, notes:N, templates:T}, null, 1);
+  const json = JSON.stringify({app:"shift-log", format:1, version:APP_VERSION, exportedAt:d.toISOString(), data:S, notes:N, templates:T, cal:C}, null, 1);
   const file = new File([json], name, {type:"application/json"});
   try {
     if (navigator.canShare && navigator.canShare({files:[file]})){
@@ -1021,10 +1364,10 @@ $("restoreFile").addEventListener("change", async e=>{
     for (const [id,doc] of Object.entries(d.logs)){
       if (!doc || typeof doc.at!=="string" || typeof doc.month!=="string" || typeof doc.items!=="object") continue;
       if (!S.logs[id]) added++;
-      S.logs[id] = doc;
+      S.logs[id] = doc; markLog(id, true);
     }
-    for (const [id,sh] of Object.entries(d.shifts||{})) if (sh && sh.startedAt) S.shifts[id] = sh;
-    if (!S.shift && d.shift && d.shift.startedAt) S.shift = d.shift;
+    for (const [id,sh] of Object.entries(d.shifts||{})) if (sh && sh.startedAt){ S.shifts[id] = sh; markShift(id, true); }
+    if (!S.shift && d.shift && d.shift.startedAt){ S.shift = d.shift; markState(true); }
     let addedP = 0;
     const nd = j.notes; // older backups have no notes; that's fine
     if (nd && typeof nd.pages==="object"){
@@ -1045,10 +1388,19 @@ $("restoreFile").addEventListener("change", async e=>{
         else if ((x.updated||"") > (ex.updated||"")) T.items[id] = x;
       }
     }
-    if (save() && saveNotes() && saveTpl()){
+    const cd = j.cal; // older backups have no calendar; that's fine
+    if (cd && typeof cd==="object" && typeof cd.days==="object"){
+      if (!C.rot && cd.rot && typeof cd.rot.pat==="string" && /^[01]+$/.test(cd.rot.pat)) C.rot = cd.rot;
+      for (const [k,v] of Object.entries(cd.days)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v && typeof v==="object" && !C.days[k]) C.days[k] = v;
+      for (const [k,v] of Object.entries(cd.court||{})) if (v && /^\d{4}-\d{2}-\d{2}$/.test(v.date||"") && !C.court[k]) C.court[k] = v;
+      if (!C.cite && cd.cite && /^\d{4}-\d{2}-\d{2}$/.test(cd.cite.date||"")) C.cite = cd.cite;
+      Object.assign(C.asked, cd.asked||{});
+    }
+    if (save() && saveNotes() && saveTpl() && saveCal()){
       render(); renderNotes(); if (!$("tplList").hidden) renderTplList();
       const extra = [addedP ? `${addedP} notes ${addedP===1?"page":"pages"}` : "", addedT ? `${addedT} ${addedT===1?"template":"templates"}` : ""].filter(Boolean);
       toast(`Restored. ${added} new ${added===1?"entry":"entries"}`+(extra.length ? ", "+extra.join(" and ") : "")+" added.");
+      saveAcct(); syncSoon();
     }
   } catch(err){ toast("That file isn't a Shift Log backup."); }
 });
@@ -1056,9 +1408,398 @@ $("wipeBtn").addEventListener("click", ()=>{
   const b = $("wipeBtn");
   if (!b.classList.contains("armed")){ b.classList.add("armed"); b.textContent = "Tap again to erase all"; setTimeout(()=>{ b.classList.remove("armed"); b.textContent="Erase everything on this phone"; }, 4000); return; }
   b.classList.remove("armed"); b.textContent="Erase everything on this phone";
-  S = empty(); N = emptyNotes(); T = emptyTpl(); closePage(); wipeFill();
-  if (save() && saveNotes() && saveTpl()){ render(); renderNotes(); toast("Everything on this device was erased."); }
+  const was = !!A.sess;
+  S = empty(); N = emptyNotes(); T = emptyTpl(); C = emptyCal(); saveCal(); closePage(); wipeFill();
+  A = emptyAcct(); saveAcct(); // signs this phone out; the account keeps its copy
+  if (save() && saveNotes() && saveTpl()){ render(); renderNotes(); toast(was ? "This phone was erased and signed out. Your account still has your log." : "Everything on this device was erased."); }
 });
+
+/* ---------- Account & sync ----------
+   Optional sign-in (email + 6-digit code) through the free Supabase project. When signed in, entries and
+   ended shifts are copied to the account, so the live app, the beta and any computer show the same log.
+   What stays only on this phone: notes pages, templates, name/badge/miles, and the words typed or said for
+   each entry. Everything works signed out, just like before. The publishable key below is meant to be in a
+   web page; the database only lets each signed-in person read and write their own rows. */
+const SB_URL = "";   // the Project URL, like https://abcdefgh.supabase.co
+const SB_KEY = "";   // the publishable key, starts with sb_publishable_
+const SB_ON = /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(SB_URL) && /^sb_publishable_/.test(SB_KEY);
+const AKEY = "dutylog."+CHANNEL+".account";
+const emptyAcct = () => ({sess:null, linked:null, pend:{log:{}, shift:{}, state:0}, seq:0, lastPull:"", syncedAt:"", err:"", dept:null, email:""});
+function loadAcct(){
+  try {
+    const a = JSON.parse(localStorage.getItem(AKEY)||"null");
+    if (!a || typeof a!=="object") return emptyAcct();
+    const e = emptyAcct();
+    const out = {...e, ...a, pend:{...e.pend, ...(a.pend||{})}};
+    out.pend.log = out.pend.log || {}; out.pend.shift = out.pend.shift || {};
+    return out;
+  } catch(e){ return emptyAcct(); }
+}
+let A = loadAcct();
+function saveAcct(){ try { localStorage.setItem(AKEY, JSON.stringify(A)); } catch(e){} }
+// Changes are queued only once this phone's log belongs to an account (and kept while signed out).
+function tracking(){ return SB_ON && !!A.linked; }
+function markLog(id, quiet){ if (!tracking()) return; A.pend.log[id] = ++A.seq; saveAcct(); if (!quiet) syncSoon(); }
+function markShift(id, quiet){ if (!tracking()) return; A.pend.shift[id] = ++A.seq; saveAcct(); if (!quiet) syncSoon(); }
+function markState(quiet){ if (!tracking()) return; A.pend.state = ++A.seq; saveAcct(); if (!quiet) syncSoon(); }
+function markAll(){
+  for (const id of Object.keys(S.logs)) A.pend.log[id] = ++A.seq;
+  for (const id of Object.keys(S.shifts)) A.pend.shift[id] = ++A.seq;
+  if (S.shift) A.pend.state = ++A.seq;
+}
+const pendCount = () => Object.keys(A.pend.log).length + Object.keys(A.pend.shift).length + (A.pend.state?1:0);
+
+class SBError extends Error { constructor(msg, status, code){ super(msg); this.status = status; this.code = code; } }
+async function sbFetch(path, opts={}, auth=true){
+  const h = {"apikey": SB_KEY, "Content-Type": "application/json", ...(opts.headers||{})};
+  if (auth){
+    await freshToken();
+    if (!A.sess) throw new SBError("signed out", 401, "signed_out");
+    h["Authorization"] = "Bearer "+A.sess.at;
+  }
+  let res;
+  try { res = await fetch(SB_URL+path, {...opts, headers:h}); }
+  catch(e){ throw new SBError("offline", 0, "offline"); }
+  const txt = await res.text();
+  let body = null; try { body = txt ? JSON.parse(txt) : null; } catch(e){}
+  if (!res.ok){
+    const code = body && (body.error_code || body.code || body.error) || "";
+    const msg = body && (body.msg || body.message || body.error_description) || ("HTTP "+res.status);
+    throw new SBError(msg, res.status, String(code));
+  }
+  return body;
+}
+function takeSession(b){
+  if (!b || !b.access_token || !b.user) throw new SBError("no session", 500, "no_session");
+  const exp = b.expires_at ? b.expires_at*1000 : Date.now() + (b.expires_in||3600)*1000;
+  A.sess = {at:b.access_token, rt:b.refresh_token, exp, uid:b.user.id, email:b.user.email||A.email};
+  saveAcct();
+}
+let refreshing = null;
+async function freshToken(){
+  if (!A.sess) return;
+  if (A.sess.exp - 90000 > Date.now()) return;
+  if (!refreshing){
+    refreshing = (async ()=>{
+      try {
+        const b = await sbFetch("/auth/v1/token?grant_type=refresh_token", {method:"POST", body:JSON.stringify({refresh_token:A.sess.rt})}, false);
+        takeSession(b);
+      } catch(e){
+        if (e.status===400 || e.status===401 || e.status===403){ A.sess = null; A.err = "expired"; saveAcct(); }
+        else throw e;
+      } finally { refreshing = null; }
+    })();
+  }
+  await refreshing;
+}
+
+/* Upload what changed on this phone, then pull what changed elsewhere. */
+const stripSaid = d => { const o = {...d}; delete o.said; return o; };
+let syncing = false, syncAgain = false, syncTimer = null;
+function syncSoon(ms){
+  if (!SB_ON || !A.sess) return;
+  clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, ms==null ? 1500 : ms);
+}
+async function syncNow(){
+  if (!SB_ON || !A.sess || !A.linked) return;
+  if (syncing){ syncAgain = true; return; }
+  syncing = true; A.err = ""; renderAcct();
+  try {
+    await pushChanges();
+    const changed = await pullChanges();
+    await refreshDept();
+    A.syncedAt = new Date().toISOString(); A.err = "";
+    saveAcct();
+    if (changed){ save(); }
+  } catch(e){
+    A.err = e.code==="offline" ? "offline" : (A.sess ? "failed" : "expired");
+    saveAcct();
+  } finally {
+    syncing = false;
+    render();
+    if (syncAgain){ syncAgain = false; syncSoon(500); }
+  }
+}
+async function pushChanges(){
+  const uid = A.sess.uid;
+  const sent = {log:{...A.pend.log}, shift:{...A.pend.shift}, state:A.pend.state};
+  const rows = [];
+  for (const id of Object.keys(sent.log)){ const d = S.logs[id]; rows.push({user_id:uid, kind:"log", id, doc: d ? stripSaid(d) : {}, deleted: !d}); }
+  for (const id of Object.keys(sent.shift)){ const d = S.shifts[id]; rows.push({user_id:uid, kind:"shift", id, doc: d || {}, deleted: !d}); }
+  if (sent.state) rows.push({user_id:uid, kind:"state", id:"shift", doc:{shift:S.shift||null}, deleted:false});
+  for (let i=0; i<rows.length; i+=400){
+    await sbFetch("/rest/v1/records?on_conflict=user_id,kind,id", {method:"POST",
+      headers:{"Prefer":"resolution=merge-duplicates,return=minimal"}, body:JSON.stringify(rows.slice(i,i+400))});
+  }
+  // Clear only what was sent and not changed again while it was on its way.
+  for (const id of Object.keys(sent.log)) if (A.pend.log[id]===sent.log[id]) delete A.pend.log[id];
+  for (const id of Object.keys(sent.shift)) if (A.pend.shift[id]===sent.shift[id]) delete A.pend.shift[id];
+  if (sent.state && A.pend.state===sent.state) A.pend.state = 0;
+  saveAcct();
+}
+async function pullChanges(){
+  let changed = false, offset = 0, newest = A.lastPull;
+  for (;;){
+    const since = A.lastPull ? "&updated_at=gte."+encodeURIComponent(A.lastPull) : "";
+    const rows = await sbFetch("/rest/v1/records?select=kind,id,doc,deleted,updated_at"+since+"&order=updated_at.asc,kind.asc,id.asc&limit=1000&offset="+offset);
+    if (!Array.isArray(rows) || !rows.length) break;
+    for (const r of rows){
+      if (r.updated_at && (!newest || r.updated_at > newest)) newest = r.updated_at;
+      if (applyRow(r)) changed = true;
+    }
+    if (rows.length < 1000) break;
+    offset += rows.length;
+  }
+  A.lastPull = newest;
+  return changed;
+}
+function applyRow(r){
+  const id = String(r.id||"");
+  if (r.kind==="log"){
+    if (A.pend.log[id]) return false; // this phone has a newer change waiting to go up
+    const cur = S.logs[id];
+    if (r.deleted){ if (cur){ delete S.logs[id]; return true; } return false; }
+    const d = r.doc;
+    if (!d || typeof d.at!=="string" || typeof d.month!=="string" || typeof d.items!=="object") return false;
+    const next = {...d}; if (cur && cur.said) next.said = cur.said; // the words stay on the phone they were said on
+    if (cur && JSON.stringify(cur)===JSON.stringify(next)) return false;
+    S.logs[id] = next; return true;
+  }
+  if (r.kind==="shift"){
+    if (A.pend.shift[id]) return false;
+    const cur = S.shifts[id];
+    if (r.deleted){ if (cur){ delete S.shifts[id]; return true; } return false; }
+    const d = r.doc; if (!d || !d.startedAt) return false;
+    if (cur && JSON.stringify(cur)===JSON.stringify(d)) return false;
+    S.shifts[id] = d; return true;
+  }
+  if (r.kind==="state" && id==="shift"){
+    if (A.pend.state) return false;
+    const next = r.doc && r.doc.shift && r.doc.shift.startedAt ? r.doc.shift : null;
+    if (JSON.stringify(S.shift||null)===JSON.stringify(next)) return false;
+    S.shift = next; return true;
+  }
+  return false;
+}
+
+/* Departments: a code from the department turns on its monthly form. No code = career stats only. */
+async function refreshDept(){
+  const d = await sbFetch("/rest/v1/rpc/my_department", {method:"POST", body:"{}"});
+  const row = Array.isArray(d) ? d[0] : d;
+  A.dept = row && row.id ? {id:row.id, name:row.name||row.id, fpd:!!row.has_fpd_report} : null;
+  saveAcct();
+}
+const showFpdForm = () => !(SB_ON && A.sess) || !!(A.dept && A.dept.fpd);
+
+/* ---------- Account box ---------- */
+function acctStatus(){
+  if (syncing) return "Syncing…";
+  const n = pendCount();
+  if (A.err==="offline") return n ? `No signal. ${n} ${n===1?"change is":"changes are"} saved on this phone and will go up when you're back online.` : "No signal right now. Your log is still saved on this phone.";
+  if (A.err==="failed") return "Couldn't sync just now. Your log is still saved on this phone. Tap Sync now to try again.";
+  if (A.syncedAt) return "Synced "+fmtTime(A.syncedAt)+(n ? `, ${n} ${n===1?"change":"changes"} waiting` : "")+".";
+  return n ? `${n} ${n===1?"change":"changes"} waiting to sync.` : "Not synced yet.";
+}
+function acctButton(label, id, cls){ return `<button class="${cls||"ghost"}" id="${id}" type="button">${label}</button>`; }
+function renderAcct(){
+  const box = $("acctBody"); if (!box) return;
+  const on = SB_ON && !!A.sess;
+  // Words elsewhere on the screen that depend on being signed in.
+  $("reviewSec").hidden = !showFpdForm();
+  $("dataText").textContent = on
+    ? "Your log is saved on this phone and in your account, so it matches on every phone and computer you sign in on. Notes pages, templates, your name, badge and miles, and the words you typed for each entry stay only on this phone, so keep saving a backup now and then."
+    : "Your log lives only on this phone. Nothing is sent anywhere, and nobody else can see it. If you delete the app or clear Safari's website data, the log is gone, so save a backup now and then. Backups include your notes pages and your own report templates, and private pages stay locked inside the backup. Anything typed into a template's blanks is never in a backup.";
+  if (CHANNEL==="beta"){
+    $("betaText").textContent = on ? "Test version. Signed in, so it shows your account's log." : "Test version. Its log is separate from your real Shift Log.";
+    $("verLine").textContent = "Shift Log v"+APP_VERSION+" BETA · "+(on ? "log synced to your account" : "test log, kept apart from your real one");
+  } else {
+    $("verLine").textContent = "Shift Log v"+APP_VERSION.split(".")[0]+" · works offline · "+(on ? "log synced to your account" : "data stays on this device");
+  }
+  if (!SB_ON){
+    box.innerHTML = `<p>Sign-in isn't turned on yet. Once it is, you'll sign in with your email and a 6-digit code, and this log will match on every phone and computer you use. Until then everything stays on this phone, like always.</p>`;
+    return;
+  }
+  if (!A.sess){
+    const again = A.err==="expired" ? `<p class="acct-status">You were signed out. Sign in again to keep syncing. Nothing on this phone was lost.</p>` : "";
+    box.innerHTML = again + `<p>Sign in with your email to keep this log in your account. Then the same entries show on the live app, the beta and any computer you sign in on. Signing in is optional.</p><div class="acts-row">${acctButton("Sign in with email","acctIn","btn")}</div>`;
+    $("acctIn").addEventListener("click", openSign);
+    return;
+  }
+  const dept = A.dept ? `Department: <b></b>${A.dept.fpd ? " (monthly form on)" : ""}` : "Department: none. You'll see career stats. Have a department code? Join below.";
+  box.innerHTML = `<p class="acct-line">Signed in as <b id="acctEmail"></b></p><p class="acct-line" id="acctDept">${dept}</p><p class="acct-line acct-status" id="acctStatus"></p>
+    <div class="acts-row">${acctButton("Sync now","acctSync")}${A.dept ? acctButton("Leave department","acctLeave") : acctButton("Join a department","acctJoin")}${acctButton("Sign out","acctOut")}</div>`;
+  $("acctEmail").textContent = A.sess.email || "";
+  if (A.dept) $("acctDept").querySelector("b").textContent = A.dept.name;
+  $("acctStatus").textContent = acctStatus();
+  $("acctSync").addEventListener("click", ()=>syncNow());
+  $("acctOut").addEventListener("click", signOutTap);
+  if (A.dept) $("acctLeave").addEventListener("click", leaveTap);
+  else $("acctJoin").addEventListener("click", openDept);
+}
+function signOutTap(){
+  const b = $("acctOut");
+  if (!b.classList.contains("armed")){ b.classList.add("armed"); b.textContent = "Tap again to sign out"; setTimeout(()=>{ if (b.isConnected){ b.classList.remove("armed"); b.textContent="Sign out"; } }, 4000); return; }
+  const rt = A.sess && A.sess.at;
+  if (rt) fetch(SB_URL+"/auth/v1/logout", {method:"POST", headers:{apikey:SB_KEY, Authorization:"Bearer "+rt}}).catch(()=>{});
+  A.sess = null; A.dept = null; A.err = ""; saveAcct();
+  render(); toast("Signed out. Your log stays on this phone.");
+}
+async function leaveTap(){
+  const b = $("acctLeave");
+  if (!b.classList.contains("armed")){ b.classList.add("armed"); b.textContent = "Tap again to leave"; setTimeout(()=>{ if (b.isConnected){ b.classList.remove("armed"); b.textContent="Leave department"; } }, 4000); return; }
+  try { await sbFetch("/rest/v1/rpc/leave_department", {method:"POST", body:"{}"}); A.dept = null; saveAcct(); render(); toast("You left the department. Your stats stay with you."); }
+  catch(e){ toast(e.code==="offline" ? "No signal. Try again when you're online." : "Couldn't leave just now. Try again."); }
+}
+
+/* ---------- Sign-in sheet ---------- */
+let signStep = 1, lastSend = 0;
+function signErr(t){ const e = $("signErr"); e.textContent = t||""; e.hidden = !t; }
+function setSignStep(n){
+  signStep = n;
+  $("signStep1").hidden = n!==1; $("signStep2").hidden = n!==2;
+  $("signGo").textContent = n===1 ? "Send code" : "Sign in";
+  $("signCodeLabel").textContent = "Enter the code we emailed to "+(A.email||"you");
+  signErr("");
+  setTimeout(()=>(n===1 ? $("signEmail") : $("signCode")).focus(), 30);
+}
+function openSign(){
+  if (!SB_ON) return;
+  $("signEmail").value = A.email || ""; $("signCode").value = "";
+  $("signBox").hidden = false; setSignStep(1);
+}
+function closeSign(){ $("signBox").hidden = true; $("signCode").value = ""; }
+async function sendCode(){
+  const email = $("signEmail").value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ signErr("Enter your full email address."); return false; }
+  const wait = 60 - Math.floor((Date.now()-lastSend)/1000);
+  if (lastSend && wait>0 && email===A.email){ signErr(`Wait ${wait} seconds, then try again.`); return false; }
+  $("signGo").disabled = true;
+  try {
+    await sbFetch("/auth/v1/otp", {method:"POST", body:JSON.stringify({email, create_user:true})}, false);
+    A.email = email; saveAcct(); lastSend = Date.now();
+    return true;
+  } catch(e){
+    if (e.code==="offline") signErr("No signal. Try again when you're online.");
+    else if (e.status===429) signErr("Too many codes asked for. Wait a minute, then try again.");
+    else signErr("Couldn't send the code. Check the email address and try again.");
+    return false;
+  } finally { $("signGo").disabled = false; }
+}
+async function checkCode(){
+  const token = $("signCode").value.replace(/\D/g,"");
+  if (token.length<6){ signErr("Enter the code from the email."); return; }
+  $("signGo").disabled = true;
+  try {
+    const b = await sbFetch("/auth/v1/verify", {method:"POST", body:JSON.stringify({type:"email", email:A.email, token})}, false);
+    takeSession(b); A.err = "";
+    closeSign();
+    await afterSignIn();
+  } catch(e){
+    if (e.code==="offline") signErr("No signal. Try again when you're online.");
+    else signErr("That code didn't work. It may be mistyped or more than an hour old. Tap Send a new code if you need one.");
+  } finally { $("signGo").disabled = false; }
+}
+$("signForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  if (signStep===1){ if (await sendCode()) setSignStep(2); }
+  else checkCode();
+});
+$("signCode").addEventListener("input", ()=>{ $("signCode").value = $("signCode").value.replace(/\D/g,"").slice(0,10); signErr(""); });
+$("signResend").addEventListener("click", async ()=>{ $("signEmail").value = A.email; if (await sendCode()){ signErr(""); toast("New code sent. Check your email."); } });
+$("signOther").addEventListener("click", ()=>setSignStep(1));
+$("signCancel").addEventListener("click", closeSign);
+$("signBox").addEventListener("click", e=>{ if (e.target.id==="signBox") closeSign(); });
+
+/* First sign-in on this phone: decide what happens to the entries already here. */
+async function afterSignIn(){
+  const uid = A.sess.uid;
+  const n = Object.keys(S.logs).length + Object.keys(S.shifts).length;
+  if (A.linked === uid){ render(); syncNow(); toast("Signed in."); return; }
+  const other = !!A.linked;
+  if (!n){ linkTo(uid, false); return; }
+  if (CHANNEL==="main" && !other){ linkTo(uid, true); return; }
+  const k = Object.keys(S.logs).length;
+  $("firstText").textContent = other
+    ? `This phone has ${k} ${k===1?"entry":"entries"} from a different account. Add ${k===1?"it":"them"} to the account you just signed in to, or clear ${k===1?"it":"them"} from this phone?`
+    : `This beta has ${k} test ${k===1?"entry":"entries"} on it. Add them to your real account, or clear them so only your real log shows here? Clearing doesn't touch your notes or templates.`;
+  $("firstClear").textContent = other ? "Clear them" : "Clear test entries";
+  $("firstBox").hidden = false;
+}
+function linkTo(uid, keep){
+  if (!keep){ S.logs = {}; S.shifts = {}; S.shift = null; save(); }
+  A.linked = uid; A.pend = {log:{}, shift:{}, state:0}; A.lastPull = ""; A.syncedAt = "";
+  if (keep) markAll();
+  saveAcct(); render();
+  toast(keep ? "Signed in. Adding this phone's log to your account." : "Signed in. Getting your log.");
+  syncNow();
+}
+$("firstForm").addEventListener("submit", e=>{ e.preventDefault(); $("firstBox").hidden = true; if (A.sess) linkTo(A.sess.uid, true); });
+$("firstClear").addEventListener("click", ()=>{ $("firstBox").hidden = true; if (A.sess) linkTo(A.sess.uid, false); });
+
+/* ---------- Join a department ---------- */
+function deptErr(t){ const e = $("deptErr"); e.textContent = t||""; e.hidden = !t; }
+function openDept(){ $("deptCode").value = ""; deptErr(""); $("deptBox").hidden = false; setTimeout(()=>$("deptCode").focus(), 30); }
+function closeDept(){ $("deptBox").hidden = true; }
+$("deptCancel").addEventListener("click", closeDept);
+$("deptBox").addEventListener("click", e=>{ if (e.target.id==="deptBox") closeDept(); });
+$("deptForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const code = $("deptCode").value.trim();
+  if (!code){ deptErr("Enter the code from your department."); return; }
+  $("deptGo").disabled = true;
+  try {
+    const d = await sbFetch("/rest/v1/rpc/join_department", {method:"POST", body:JSON.stringify({code})});
+    const row = Array.isArray(d) ? d[0] : d;
+    if (!row || !row.id){ deptErr("That code didn't match a department. Check it and try again."); return; }
+    A.dept = {id:row.id, name:row.name||row.id, fpd:!!row.has_fpd_report}; saveAcct();
+    closeDept(); render(); toast("Joined "+A.dept.name+".");
+  } catch(err){ deptErr(err.code==="offline" ? "No signal. Try again when you're online." : "Couldn't join just now. Try again."); }
+  finally { $("deptGo").disabled = false; }
+});
+
+/* ---------- Career stats ---------- */
+let careerSpan = "year";
+function renderCareer(){
+  const el = $("career"); if (!el) return;
+  const now = new Date();
+  const yr = String(now.getFullYear());
+  const docs = careerSpan==="month" ? monthDocs(nowMonth())
+    : careerSpan==="year" ? allLogs().filter(d=>typeof d.month==="string" && d.month.slice(0,4)===yr) : allLogs();
+  const t = totals(docs);
+  const shifts = Object.values(S.shifts).filter(sh=>{
+    const d = new Date(sh.startedAt);
+    return careerSpan==="all" || (d.getFullYear()===now.getFullYear() && (careerSpan==="year" || d.getMonth()===now.getMonth()));
+  }).length;
+  el.innerHTML = "";
+  const head = (txt) => { const h = document.createElement("div"); h.className="row head"; h.textContent = txt; el.appendChild(h); };
+  const row = (label, n) => { const r = document.createElement("div"); r.className="row"; r.innerHTML = `<span></span><b></b>`; r.querySelector("span").textContent = label; r.querySelector("b").textContent = n; el.appendChild(r); };
+  const groups = [["cit","Traffic citations"],["arr","Arrests, warrants & drugs"],["act","Activity"]];
+  let any = false;
+  for (const [g, title] of groups){
+    const rows = CATS.filter(c=>c.g===g && t[c.k]);
+    if (!rows.length) continue;
+    any = true; head(title);
+    let sum = 0;
+    for (const c of rows){ row(c.label, t[c.k]); sum += t[c.k]; }
+    if (rows.length>1) row("Total", sum);
+  }
+  if (!any && !shifts){ el.innerHTML = `<div class="empty">Nothing logged ${careerSpan==="month" ? "this month" : careerSpan==="year" ? "this year" : "yet"}.</div>`; return; }
+  head("Shifts"); row("Shifts ended", shifts);
+}
+for (const b of document.querySelectorAll("#careerSec .seg button")){
+  b.addEventListener("click", ()=>{
+    careerSpan = b.dataset.span;
+    for (const x of document.querySelectorAll("#careerSec .seg button")) x.setAttribute("aria-pressed", String(x===b));
+    renderCareer();
+  });
+}
+
+function startSync(){
+  if (!SB_ON) return;
+  if (A.sess){ if (!A.linked) afterSignIn(); else syncSoon(400); }
+  window.addEventListener("online", ()=>syncSoon(300));
+  setInterval(()=>{ if (!document.hidden) syncSoon(0); }, 5*60*1000);
+}
 
 /* ---------- Install tip, storage, offline ---------- */
 const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
@@ -1075,11 +1816,10 @@ $("siriUrl").textContent = location.origin + location.pathname;
 if (CHANNEL==="beta"){
   document.title = "Shift Log Beta";
   $("betaBar").hidden = false;
-  $("verLine").textContent = "Shift Log v"+APP_VERSION+" BETA · test log, kept apart from your real one";
 }
 
-window.addEventListener("storage", e=>{ if (e.key===KEY){ S = load(); render(); } });
-document.addEventListener("visibilitychange", ()=>{ if (!document.hidden){ S = load(); render(); } });
+window.addEventListener("storage", e=>{ if (e.key===KEY){ S = load(); render(); } if (e.key===AKEY){ A = loadAcct(); render(); } });
+document.addEventListener("visibilitychange", ()=>{ if (!document.hidden){ S = load(); A = loadAcct(); C = loadCal(); render(); syncSoon(300); } });
 setInterval(()=>{ if (!document.hidden) render(); }, 60000); // roll the month over if left open
 
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
@@ -1953,8 +2693,9 @@ window.addEventListener("storage", e=>{ if (e.key===TKEY){ T = loadTpl(); if (!$
 function showTab(t){
   if (t!=="notes" && cur) closePage();
   if (t!=="tpl"){ wipeFill(); editId = null; editStart = null; tplPane("list"); }
-  $("logView").hidden = t!=="log"; $("notesView").hidden = t!=="notes"; $("tplView").hidden = t!=="tpl";
+  $("logView").hidden = t!=="log"; $("notesView").hidden = t!=="notes"; $("tplView").hidden = t!=="tpl"; $("calView").hidden = t!=="cal";
   $("tabLog").setAttribute("aria-selected", String(t==="log"));
+  $("tabCal").setAttribute("aria-selected", String(t==="cal"));
   $("tabNotes").setAttribute("aria-selected", String(t==="notes"));
   $("tabTpl").setAttribute("aria-selected", String(t==="tpl"));
   document.body.classList.toggle("wide", t==="tpl");
@@ -1964,16 +2705,610 @@ function showTab(t){
     $("notesTip").hidden = seen;
   }
   if (t==="tpl") renderTplList();
+  if (t==="cal"){ if (C.rot){ calPane("main"); } renderCal(); }
   window.scrollTo(0,0);
 }
 $("tabLog").addEventListener("click", ()=>showTab("log"));
 $("tabNotes").addEventListener("click", ()=>showTab("notes"));
+$("tabCal").addEventListener("click", ()=>{ if ($("tabCal").getAttribute("aria-selected")==="true" && C.rot){ calMonth = nowMonth(); otYear = new Date().getFullYear(); calPane("main"); renderCal(); return; } showTab("cal"); });
 $("tabTpl").addEventListener("click", ()=>{ if ($("tabTpl").getAttribute("aria-selected")==="true"){ wipeFill(); tplPane("list"); renderTplList(); return; } showTab("tpl"); });
 $("notesTipOk").addEventListener("click", ()=>{ $("notesTip").hidden = true; try { localStorage.setItem(NOTES_TIP,"1"); } catch(e){} });
 
 // Re-lock a private page whenever the app is put away.
 document.addEventListener("visibilitychange", ()=>{ if (document.hidden){ if (cur) { queueSave(); lockPage(); } } });
 window.addEventListener("pagehide", ()=>{ if (cur){ queueSave(); lockPage(); } });
+
+
+/* ---------- Shift calendar and overtime ----------
+   Stays on this phone for now (key dutylog.<channel>.cal), and goes into backups. It is its own small store so it
+   can move to the account later without touching the log. Only on/off days are tracked, not day or night shifts. */
+var CKEY = "dutylog."+CHANNEL+".cal";
+var ROTS = [
+  {grp:"12-hour shifts", hrs:12, list:[
+    {id:"pitman", name:"Pitman (2-2-3)", aka:"Also called Panama or \"every other weekend off\"", pat:"11001110011000",
+      ds:"Work 2, off 2, work 3, off 2, work 2, off 3. Repeats every 2 weeks. You work 7 of every 14 days and get every other weekend (Fri to Sun) off."},
+    {id:"dupont", name:"DuPont", aka:"4-week rotation with a 7-day break", pat:"1111000111011100011110000000",
+      ds:"Work 4, off 3, work 3, off 1, work 3, off 3, work 4, then 7 days off in a row. Repeats every 4 weeks. Usually swaps between day and night shifts."},
+    {id:"4on4off", name:"4 on, 4 off (4x4)", aka:"", pat:"11110000",
+      ds:"Work 4, off 4. Repeats every 8 days, so your work days move around the week."},
+    {id:"3on3off", name:"3 on, 3 off", aka:"", pat:"111000",
+      ds:"Work 3, off 3. Repeats every 6 days, so your work days move around the week."},
+    {id:"4334", name:"4 on 3 off, 3 on 4 off", aka:"Alternating 48-hour and 36-hour weeks", pat:"11110001110000",
+      ds:"Work 4, off 3, then work 3, off 4. Repeats every 2 weeks."},
+    {id:"5522", name:"5 on 5 off, 2 on 2 off", aka:"", pat:"11111000001100",
+      ds:"Work 5, off 5, work 2, off 2. Repeats every 2 weeks."},
+    {id:"7on7off", name:"7 on, 7 off", aka:"Week on, week off", pat:"11111110000000",
+      ds:"Work a full week, then a full week off. Repeats every 2 weeks."},
+    {id:"ddnnoo", name:"2 days, 2 nights, 2 off", aka:"Also written DDNNOO", pat:"111100",
+      ds:"Work 2 day shifts and 2 night shifts, then 2 days off. Repeats every 6 days."},
+  ]},
+  {grp:"10-hour shifts", hrs:10, list:[
+    {id:"4x10", name:"4-10s", aka:"Four 10-hour days a week", pat:"1111000",
+      ds:"Work 4, off 3. Same days every week."},
+  ]},
+  {grp:"8-hour shifts", hrs:8, list:[
+    {id:"5on2off", name:"5 on, 2 off", aka:"Regular work week", pat:"1111100",
+      ds:"Work 5, off 2. Same days every week."},
+    {id:"4on2off", name:"4 on, 2 off (4-2)", aka:"", pat:"111100",
+      ds:"Work 4, off 2. Repeats every 6 days, so your days move around the week."},
+    {id:"6on3off", name:"6 on, 3 off (6-3)", aka:"", pat:"111111000",
+      ds:"Work 6, off 3. Repeats every 9 days."},
+    {id:"5253", name:"5 on 2 off, 5 on 3 off", aka:"", pat:"111110011111000",
+      ds:"Work 5, off 2, work 5, off 3. Repeats every 15 days."},
+    {id:"5242", name:"5 on 2 off, 4 on 2 off", aka:"", pat:"1111100111100",
+      ds:"Work 5, off 2, work 4, off 2. Repeats every 13 days."},
+    {id:"627472", name:"6-2, 7-4, 7-2", aka:"", pat:"1111110011111110000111111100",
+      ds:"Work 6, off 2, work 7, off 4, work 7, off 2. Repeats every 4 weeks."},
+  ]},
+  {grp:"24-hour shifts", hrs:24, list:[
+    {id:"24x48", name:"24 on, 48 off", aka:"Common in fire and EMS", pat:"100",
+      ds:"Work one 24-hour shift, then 2 days off. Repeats every 3 days."},
+  ]},
+];
+var ROT_BY = {}; ROTS.forEach(g=>g.list.forEach(r=>{ ROT_BY[r.id] = {...r, hrs:g.hrs}; }));
+var KIND = {ot:"Overtime", swap:"Shift swap", comp:"Comp time", off:"Took off", work:"Regular shift"};
+var OFFWHY = {comp:"Comp day", vacation:"Vacation", sick:"Sick", holiday:"Holiday", swap:"Swapped away", other:"Off"};
+var DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+function emptyCal(){ return {v:1, rot:null, days:{}, asked:{}, court:{}, cite:null}; }
+function loadCal(){
+  try {
+    const c = JSON.parse(localStorage.getItem(CKEY)||"null");
+    if (!c || typeof c!=="object" || typeof c.days!=="object") return emptyCal();
+    c.asked = c.asked || {}; c.court = (c.court && typeof c.court==="object") ? c.court : {}; c.cite = c.cite || null; return c;
+  } catch(e){ return emptyCal(); }
+}
+var C = loadCal();
+function saveCal(){ try { localStorage.setItem(CKEY, JSON.stringify(C)); return true; } catch(e){ toast("Couldn't save the calendar on this phone."); return false; } }
+
+// Local calendar dates as "YYYY-MM-DD". Day math goes through UTC so clock changes never skip a day.
+function dk(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function dParse(k){ const [y,m,d] = k.split("-").map(Number); return new Date(y,m-1,d); }
+function dNum(k){ const [y,m,d] = k.split("-").map(Number); return Math.round(Date.UTC(y,m-1,d)/864e5); }
+function dAdd(k,n){ const d = dParse(k); d.setDate(d.getDate()+n); return dk(d); }
+var r4 = h => Math.round(h*4)/4;
+var fmtH = h => { const v = r4(+h||0); return (Number.isInteger(v) ? String(v) : String(v)) + (v===1?" hr":" hrs"); };
+function numIn(v){ const n = parseFloat(String(v||"").replace(",",".").replace(/[^0-9.]/g,"")); return isFinite(n) && n>0 ? Math.min(r4(n), 48) : 0; }
+
+function schedWork(k){
+  const r = C && C.rot; if (!r || !r.pat) return false;
+  const i = ((dNum(k)-dNum(r.anchor)) % r.pat.length + r.pat.length) % r.pat.length;
+  return r.pat[i]==="1";
+}
+function dayRec(k){ return (C && C.days[k]) || {}; }
+function working(k){ const d = dayRec(k); if (d.kind==="ot"||d.kind==="swap"||d.kind==="comp") return true; return schedWork(k) && d.kind!=="off"; }
+function cleanDay(k){
+  const d = C.days[k]; if (!d) return;
+  if (!d.kind) { delete d.hours; delete d.auto; delete d.with; delete d.off; }
+  if (!d.kind && !d.xot) delete C.days[k];
+}
+
+// Which shift day each log belongs to: the date its shift started (a night shift's 2 AM stop stays on the night it began).
+function shiftSpans(){
+  const sp = Object.entries(S.shifts).filter(([,s])=>s&&s.startedAt&&s.endedAt).map(([id,s])=>({id, a:s.startedAt, b:s.endedAt}));
+  if (S.shift && S.shift.active && S.shift.startedAt) sp.push({id:null, a:S.shift.startedAt, b:"9999"});
+  return sp.sort((x,y)=>x.a.localeCompare(y.a));
+}
+function spanOf(at, sp){ let hit = null; for (const s of sp) if (s.a<=at && at<=s.b) hit = s; return hit; }
+function logDay(d, sp){ const s = spanOf(d.at, sp); return dk(new Date(s ? s.a : d.at)); }
+function logsByDay(){
+  const sp = shiftSpans(), m = {};
+  for (const d of allLogs()){ const k = logDay(d, sp); (m[k] = m[k] || []).push(d); }
+  return m;
+}
+
+/* Totals by month and year. Overtime = overtime shifts on days off + extra hours (held over, court, detail). */
+function otTotals(prefix){
+  const t = {ot:0, comp:0, swaps:0, offs:0};
+  for (const [k,d] of Object.entries(C.days)){
+    if (!k.startsWith(prefix)) continue;
+    if (d.kind==="ot") t.ot += +d.hours||0;
+    if (d.kind==="comp") t.comp += +d.hours||0;
+    if (d.kind==="swap") t.swaps++;
+    if (d.kind==="off") t.offs++;
+    t.ot += +d.xot||0;
+  }
+  for (const c of Object.values(C.court||{})) if (c.date && c.date.startsWith(prefix)) t.ot += +c.ot||0;
+  t.ot = r4(t.ot); t.comp = r4(t.comp); return t;
+}
+
+let calMonth = nowMonth();
+let otYear = new Date().getFullYear();
+let setRot = null, setShift = 0;
+
+function renderCal(){
+  if (!C) return;
+  const haveRot = !!C.rot;
+  if (!haveRot && $("setPick").hidden && $("setCustom").hidden && $("setAlign").hidden) openSetup();
+  $("calMain").hidden = !haveRot || !$("setPick").hidden || !$("setCustom").hidden || !$("setAlign").hidden;
+  if ($("calMain").hidden) return;
+  $("calMonth").textContent = monthName(calMonth);
+  const head = $("calHead"); if (!head.childElementCount) for (const w of DOW){ const s=document.createElement("span"); s.textContent=w; head.appendChild(s); }
+  const [y,m] = calMonth.split("-").map(Number);
+  const first = new Date(y,m-1,1), days = new Date(y,m,0).getDate();
+  const today = dk(new Date()), byDay = logsByDay();
+  const g = $("calGrid"); g.innerHTML = "";
+  for (let i=0;i<first.getDay();i++){ const b=document.createElement("div"); b.className="cd blank"; g.appendChild(b); }
+  for (let n=1;n<=days;n++){
+    const k = dk(new Date(y,m-1,n)), d = dayRec(k), sched = schedWork(k);
+    const b = document.createElement("button"); b.type = "button";
+    b.className = "cd"+(working(k)?" work":"")+(k===today?" today":"")+(k<today?" past":"");
+    const tags = [];
+    if (d.kind==="ot") tags.push(["ot","OT"]);
+    if (d.kind==="swap") tags.push(["sw","SW"]);
+    if (d.kind==="comp") tags.push(["ct","CT"]);
+    if (d.kind==="off") tags.push(["off","OFF"]);
+    if (d.xot && d.kind!=="ot") tags.push(["ot","+"+r4(d.xot)]);
+    const nc = courtsOn(k).length; if (nc) tags.push(["cr","CRT"]);
+    const nl = (byDay[k]||[]).length; if (nl) tags.push(["lg", String(nl)]);
+    b.innerHTML = `<span class="n"></span><span class="tags"></span>`;
+    b.querySelector(".n").textContent = n;
+    const tw = b.querySelector(".tags"); for (const [c,t] of tags){ const i=document.createElement("i"); i.className="tg "+c; i.textContent=t; tw.appendChild(i); }
+    const what = [d.kind ? (d.kind==="off" ? "took off" : KIND[d.kind]) : (sched ? "work day" : "day off"), nc ? "court" : "", nl ? nl+" entries logged" : ""].filter(Boolean).join(", ");
+    b.setAttribute("aria-label", dParse(k).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})+", "+what);
+    b.addEventListener("click", ()=>openDay(k));
+    g.appendChild(b);
+  }
+  renderOT(); renderCourts(); renderCite();
+  const r = C.rot;
+  $("rotNow").textContent = r ? `${r.name}. ${r.ds||""} ${r.hrs ? r.hrs+"-hour shifts" : ""}${r.start ? " starting at "+r.start : ""}.` : "";
+}
+
+function renderOT(){
+  $("otYear").textContent = otYear;
+  $("otNext").disabled = otYear >= new Date().getFullYear()+1;
+  const mk = calMonth, ym = String(otYear);
+  const tm = otTotals(mk), ty = otTotals(ym);
+  $("otBig").innerHTML = "";
+  for (const [v,l] of [[fmtH(tm.ot), "OT "+monthName(mk).split(" ")[0]], [fmtH(ty.ot), "OT in "+otYear], [fmtH(ty.comp), "Comp time "+otYear]]){
+    const d = document.createElement("div"); d.innerHTML = "<b></b><small></small>"; d.querySelector("b").textContent=v; d.querySelector("small").textContent=l; $("otBig").appendChild(d);
+  }
+  const L = $("otList"); L.innerHTML = "";
+  const h = document.createElement("div"); h.className="row head"; h.innerHTML="<span>Month</span><span>Overtime · Comp · Swaps</span>"; L.appendChild(h);
+  for (let i=1;i<=12;i++){
+    const k = otYear+"-"+String(i).padStart(2,"0"), t = otTotals(k);
+    const any = t.ot||t.comp||t.swaps;
+    const r = document.createElement("div"); r.className = "row"+(any?"":" zero");
+    r.innerHTML = "<span></span><b></b>";
+    r.querySelector("span").textContent = new Date(otYear,i-1,1).toLocaleString(undefined,{month:"long"});
+    r.querySelector("b").textContent = `${fmtH(t.ot)} · ${fmtH(t.comp)} · ${t.swaps}`;
+    L.appendChild(r);
+  }
+  const r = document.createElement("div"); r.className="row head";
+  r.innerHTML = "<span></span><b></b>"; r.querySelector("span").textContent = otYear+" total"; r.querySelector("b").textContent = `${fmtH(ty.ot)} · ${fmtH(ty.comp)} · ${ty.swaps}`;
+  L.appendChild(r);
+}
+
+$("calPrev").addEventListener("click", ()=>{ calMonth = shiftMonth(calMonth,-1); otYear = +calMonth.slice(0,4); renderCal(); });
+$("calNext").addEventListener("click", ()=>{ calMonth = shiftMonth(calMonth,1); otYear = +calMonth.slice(0,4); renderCal(); });
+$("otPrev").addEventListener("click", ()=>{ otYear--; renderOT(); });
+$("otNext").addEventListener("click", ()=>{ otYear++; renderOT(); });
+
+/* ---------- Rotation setup ---------- */
+function calPane(p){ $("setPick").hidden = p!=="pick"; $("setCustom").hidden = p!=="custom"; $("setAlign").hidden = p!=="align"; $("calMain").hidden = p!=="main"; window.scrollTo(0,0); }
+function strip(pat){ const s=document.createElement("div"); s.className="strip"; s.setAttribute("aria-hidden","true"); for (const c of pat){ const i=document.createElement("i"); if (c==="1") i.className="on"; s.appendChild(i); } return s; }
+function openSetup(){
+  const L = $("rotList"); L.innerHTML = "";
+  for (const g of ROTS){
+    const sec = document.createElement("section"); sec.innerHTML = "<h2></h2>"; sec.querySelector("h2").textContent = g.grp;
+    const box = document.createElement("div"); box.className = "list";
+    for (const r of g.list){
+      const b = document.createElement("button"); b.type="button"; b.className="rot-row";
+      b.innerHTML = `<b></b>${r.aka?'<span class="aka"></span>':""}<span class="ds"></span>`;
+      b.querySelector("b").textContent = r.name; if (r.aka) b.querySelector(".aka").textContent = r.aka; b.querySelector(".ds").textContent = r.ds;
+      b.appendChild(strip(r.pat));
+      b.addEventListener("click", ()=>startAlign({...ROT_BY[r.id]}));
+      box.appendChild(b);
+    }
+    sec.appendChild(box); L.appendChild(sec);
+  }
+  const sec = document.createElement("section"); sec.innerHTML = "<h2>Something else</h2>";
+  const box = document.createElement("div"); box.className="list";
+  const b = document.createElement("button"); b.type="button"; b.className="rot-row";
+  b.innerHTML = "<b>Build your own</b><span class=\"ds\">Don't see yours? Set your own pattern of work days and days off.</span>";
+  b.addEventListener("click", openCustom);
+  box.appendChild(b); sec.appendChild(box); L.appendChild(sec);
+  $("setCancel").hidden = !C.rot;
+  calPane("pick");
+}
+let custPat = "";
+function drawCust(){
+  const n = Math.max(2, Math.min(56, parseInt($("custLen").value,10)||0));
+  custPat = (custPat + "0".repeat(56)).slice(0, n);
+  const g = $("custDays"); g.innerHTML = "";
+  for (let i=0;i<n;i++){
+    const b = document.createElement("button"); b.type="button"; b.textContent = "Day "+(i+1);
+    b.setAttribute("aria-pressed", String(custPat[i]==="1"));
+    b.addEventListener("click", ()=>{ custPat = custPat.slice(0,i)+(custPat[i]==="1"?"0":"1")+custPat.slice(i+1); b.setAttribute("aria-pressed", String(custPat[i]==="1")); $("custErr").hidden = true; });
+    g.appendChild(b);
+  }
+}
+function openCustom(){
+  if (C.rot && C.rot.id==="custom"){ custPat = C.rot.pat; $("custLen").value = C.rot.pat.length; } else { custPat = ""; $("custLen").value = "14"; }
+  drawCust(); $("custErr").hidden = true; calPane("custom");
+}
+$("custLen").addEventListener("input", ()=>{ $("custLen").value = $("custLen").value.replace(/\D/g,"").slice(0,2); if (+$("custLen").value>=2) drawCust(); });
+$("custBack").addEventListener("click", openSetup);
+$("custNext").addEventListener("click", ()=>{
+  const n = parseInt($("custLen").value,10);
+  if (!(n>=2 && n<=56)){ $("custErr").textContent = "Enter a number of days from 2 to 56."; $("custErr").hidden = false; return; }
+  drawCust();
+  if (!custPat.includes("1")){ $("custErr").textContent = "Tap at least one work day."; $("custErr").hidden = false; return; }
+  if (!custPat.includes("0")){ $("custErr").textContent = "Leave at least one day off."; $("custErr").hidden = false; return; }
+  const on = custPat.split("").filter(c=>c==="1").length;
+  startAlign({id:"custom", name:"Your own rotation", aka:"", pat:custPat, hrs:(C.rot&&C.rot.hrs)||12, ds:`${on} work days out of every ${custPat.length}. Repeats every ${custPat.length} days.`});
+});
+function weekStart(){ const d = new Date(); d.setDate(d.getDate()-d.getDay()); return dk(d); }
+function startAlign(r){
+  setRot = r;
+  if (C.rot && C.rot.id===r.id && C.rot.pat===r.pat){ setShift = 0; setRot.anchor = C.rot.anchor; }
+  else {
+    // Start the pattern on this week's Monday (Pitman then reads Mon-Tue on, Fri-Sun on), or Sunday for 1-week patterns.
+    setShift = 0; setRot.anchor = dAdd(weekStart(), r.pat.length===7 ? 1 : 1);
+  }
+  $("alignName").textContent = r.name; $("alignDesc").textContent = r.ds;
+  $("alignHours").value = (C.rot && C.rot.id===r.id && C.rot.hrs) ? C.rot.hrs : r.hrs;
+  $("alignStart").value = (C.rot && C.rot.start) || $("alignStart").value || "06:00";
+  drawAlign(); calPane("align");
+}
+function drawAlign(){
+  const head = $("alignHead"); if (!head.childElementCount) for (const w of DOW){ const s=document.createElement("span"); s.textContent=w; head.appendChild(s); }
+  const keep = C.rot; C.rot = {...setRot, anchor: dAdd(setRot.anchor, setShift)};
+  const g = $("alignGrid"); g.innerHTML = ""; const start = weekStart(), today = dk(new Date());
+  for (let i=0;i<35;i++){
+    const k = dAdd(start,i), d = dParse(k);
+    const c = document.createElement("div"); c.className = "cd mini"+(schedWork(k)?" work":"")+(k===today?" today":"");
+    c.innerHTML = '<span class="n"></span>';
+    c.querySelector(".n").textContent = (i===0||d.getDate()===1 ? d.toLocaleString(undefined,{month:"short"})+" " : "")+d.getDate();
+    g.appendChild(c);
+  }
+  C.rot = keep;
+  $("alignMoved").textContent = setShift===0 ? "Today is "+(today ? DOW[new Date().getDay()] : "") : (setShift>0 ? "Moved "+setShift+" later" : "Moved "+(-setShift)+" earlier");
+}
+$("alignEarly").addEventListener("click", ()=>{ setShift--; drawAlign(); });
+$("alignLate").addEventListener("click", ()=>{ setShift++; drawAlign(); });
+$("alignBack").addEventListener("click", ()=>{ if (setRot && setRot.id==="custom") calPane("custom"); else openSetup(); });
+$("setCancel").addEventListener("click", ()=>{ calPane("main"); renderCal(); });
+$("alignSave").addEventListener("click", ()=>{
+  const hrs = numIn($("alignHours").value) || setRot.hrs || 12;
+  const len = setRot.pat.length;
+  const anchor = dAdd(setRot.anchor, ((setShift % len) + len) % len);
+  C.rot = {id:setRot.id, name:setRot.name, ds:setRot.ds, pat:setRot.pat, anchor, hrs, start:$("alignStart").value||""};
+  if (saveCal()){ calPane("main"); calMonth = nowMonth(); renderCal(); toast("Rotation saved. Your work days are on the calendar."); }
+});
+$("rotChange").addEventListener("click", openSetup);
+
+/* ---------- One day: what kind of day, overtime hours, and that shift's entries ---------- */
+let dayKey = null, dayKind = "";
+function kindsFor(k){ return schedWork(k) ? [["","Regular shift"],["off","Took off"],["ot","Overtime"],["swap","Shift swap"]] : [["","Day off"],["ot","Overtime"],["swap","Shift swap"],["comp","Comp time"]]; }
+function drawDayKinds(){
+  const box = $("dayKinds"); box.innerHTML = "";
+  for (const [v,l] of kindsFor(dayKey)){
+    const b = document.createElement("button"); b.type="button"; b.textContent=l; b.setAttribute("aria-pressed", String(dayKind===v));
+    b.addEventListener("click", ()=>{ dayKind = v; drawDayKinds(); });
+    box.appendChild(b);
+  }
+  const worked = dayKind==="ot"||dayKind==="swap"||dayKind==="comp";
+  $("dayHoursWrap").hidden = !worked;
+  $("dayHoursLabel").firstChild.textContent = dayKind==="ot" ? "Overtime hours" : dayKind==="comp" ? "Comp hours earned" : "Hours worked";
+  if (worked && !$("dayHours").value) $("dayHours").value = (C.rot && C.rot.hrs) || 12;
+  $("dayWithWrap").hidden = dayKind!=="swap";
+  $("dayOffWrap").hidden = dayKind!=="off";
+}
+function drawDayLogs(){
+  const list = (logsByDay()[dayKey]||[]).sort((a,b)=>a.at.localeCompare(b.at));
+  const L = $("dayLogs"); L.innerHTML = "";
+  if (!list.length){ L.innerHTML = `<div class="empty">Nothing logged for this day.</div>`; return; }
+  for (const d of list){
+    const r = document.createElement("div"); r.className = "row";
+    r.innerHTML = `<time></time><div class="what"><div></div><div class="via"></div></div><button class="x" type="button">Edit</button>`;
+    r.querySelector("time").textContent = new Date(d.at).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+    r.querySelector(".what div").textContent = describe(d.items||{}, d.other) || "Empty entry";
+    r.querySelector(".via").textContent = viaLabel(d);
+    r.querySelector(".x").addEventListener("click", ()=>openEntry(d._id));
+    L.appendChild(r);
+  }
+}
+function openDay(k){
+  dayKey = k; const d = dayRec(k), sched = schedWork(k);
+  dayKind = d.kind || "";
+  $("dayTitle").textContent = dParse(k).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+  $("daySt").textContent = C.rot ? (sched ? "Regular work day on your "+C.rot.name+" rotation." : "Day off on your "+C.rot.name+" rotation.") : "";
+  $("dayHours").value = d.hours ? r4(d.hours) : "";
+  $("dayWith").value = d.with || "";
+  $("dayOff").value = d.off || "comp";
+  $("dayXot").value = d.xot ? r4(d.xot) : "";
+  drawDayKinds(); drawDayLogs(); drawDayCourts();
+  $("dayBox").hidden = false;
+}
+function closeDay(){ $("dayBox").hidden = true; dayKey = null; }
+$("dayCancel").addEventListener("click", closeDay);
+$("dayBox").addEventListener("click", e=>{ if (e.target.id==="dayBox") closeDay(); });
+$("dayForm").addEventListener("submit", e=>{
+  e.preventDefault(); if (!dayKey) return;
+  const prev = C.days[dayKey] ? {...C.days[dayKey]} : null;
+  const d = C.days[dayKey] = {...(C.days[dayKey]||{})};
+  const worked = dayKind==="ot"||dayKind==="swap"||dayKind==="comp";
+  const hrs = numIn($("dayHours").value);
+  if (prev && prev.kind===dayKind && prev.auto && hrs===r4(prev.hours||0)) d.auto = true; else delete d.auto;
+  d.kind = dayKind || undefined; if (!d.kind) delete d.kind;
+  if (worked) d.hours = hrs || (C.rot&&C.rot.hrs) || 12; else delete d.hours;
+  if (dayKind==="swap") { const w = $("dayWith").value.replace(/\s+/g," ").trim().slice(0,40); if (w) d.with = w; else delete d.with; } else delete d.with;
+  if (dayKind==="off") d.off = $("dayOff").value; else delete d.off;
+  const x = numIn($("dayXot").value); if (x) d.xot = x; else delete d.xot;
+  C.asked[dayKey] = 1;
+  cleanDay(dayKey);
+  if (!saveCal()){ if (prev) C.days[dayKey] = prev; else delete C.days[dayKey]; return; }
+  closeDay(); renderCal(); toast("Day saved.");
+});
+
+/* ---------- Edit or add one log entry ---------- */
+let entryId = null, entryItems = {}, entryNew = false;
+function toLocalInput(iso){ const d = new Date(iso); const p = n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
+function drawEntry(){
+  const L = $("entryLines"); L.innerHTML = "";
+  const keys = CATS.map(c=>c.k).filter(k=>entryItems[k]);
+  if (!keys.length) L.innerHTML = `<div class="empty" style="padding:10px 0">No charges yet. Add one below.</div>`;
+  for (const k of keys){
+    const r = document.createElement("div"); r.className = "eline";
+    r.innerHTML = `<span></span><button type="button" aria-label="One less">−</button><b></b><button type="button" aria-label="One more">+</button>`;
+    r.querySelector("span").textContent = LABEL[k]; r.querySelector("b").textContent = entryItems[k];
+    const [minus, plus] = r.querySelectorAll("button");
+    minus.addEventListener("click", ()=>{ entryItems[k]--; if (entryItems[k]<=0) delete entryItems[k]; drawEntry(); });
+    plus.addEventListener("click", ()=>{ entryItems[k] = Math.min(999, entryItems[k]+1); drawEntry(); });
+    L.appendChild(r);
+  }
+  const sel = $("entryAdd"); sel.innerHTML = "";
+  const o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Choose…"; sel.appendChild(o0);
+  for (const [g,name] of [["cit","Traffic citations"],["arr","Arrests, warrants & drugs"],["act","Activity"]]){
+    const og = document.createElement("optgroup"); og.label = name;
+    for (const c of CATS.filter(c=>c.g===g && !entryItems[c.k])){ const o=document.createElement("option"); o.value=c.k; o.textContent=c.label; og.appendChild(o); }
+    if (og.childElementCount) sel.appendChild(og);
+  }
+  $("entryOtherWrap").hidden = !entryItems.other_cit;
+  $("entryErr").hidden = true;
+}
+function openEntry(id){
+  const d = id && S.logs[id];
+  entryNew = !d; entryId = d ? id : null;
+  entryItems = d ? {...(d.items||{})} : {};
+  let at = d ? d.at : null;
+  if (!at){ // a new entry: put it inside that day's shift, or at the rotation's start time
+    const k = dayKey || dk(new Date());
+    const sp = shiftSpans().find(s=>dk(new Date(s.a))===k);
+    const t = (C.rot && C.rot.start) || "12:00";
+    at = sp ? new Date(new Date(sp.a).getTime()+60000).toISOString() : new Date(k+"T"+t).toISOString();
+  }
+  $("entryAt").value = toLocalInput(at);
+  $("entryOther").value = d && d.other || "";
+  $("entryTitle").textContent = entryNew ? "Add an entry" : "Edit entry";
+  $("entryDel").hidden = entryNew;
+  $("entryDel").textContent = "Remove"; $("entryDel").classList.remove("armed");
+  drawEntry();
+  $("entryBox").hidden = false;
+}
+function closeEntry(){ $("entryBox").hidden = true; entryId = null; }
+$("entryAdd").addEventListener("change", ()=>{ const k = $("entryAdd").value; if (k){ entryItems[k] = (entryItems[k]||0)+1; drawEntry(); if (k==="other_cit") setTimeout(()=>$("entryOther").focus(),30); } });
+$("entryCancel").addEventListener("click", closeEntry);
+$("entryBox").addEventListener("click", e=>{ if (e.target.id==="entryBox") closeEntry(); });
+// Keep each ended shift's saved totals right after an entry inside it changes.
+function retotal(atList){
+  const sp = shiftSpans(); const ids = new Set();
+  for (const at of atList){ const s = spanOf(at, sp); if (s && s.id) ids.add(s.id); }
+  for (const sid of ids){
+    const s = S.shifts[sid]; if (!s) continue;
+    s.totals = totals(allLogs().filter(d=>d.at>=s.startedAt && d.at<=s.endedAt));
+  }
+  return ids;
+}
+$("entryDel").addEventListener("click", ()=>{
+  const b = $("entryDel"); if (!entryId) return;
+  if (!b.classList.contains("armed")){ b.classList.add("armed"); b.textContent = "Remove?"; setTimeout(()=>{ b.classList.remove("armed"); b.textContent = "Remove"; }, 3000); return; }
+  const id = entryId, old = S.logs[id];
+  delete S.logs[id];
+  const sids = retotal([old.at]);
+  if (!save()){ S.logs[id] = old; retotal([old.at]); return; }
+  markLog(id); sids.forEach(s=>markShift(s)); closeEntry(); render(); if (dayKey) drawDayLogs(); toast("Entry removed.");
+});
+$("entryForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const keys = Object.keys(entryItems).filter(k=>entryItems[k]>0 && LABEL[k]);
+  const err = t=>{ $("entryErr").textContent = t; $("entryErr").hidden = false; };
+  if (!keys.length) return err(entryNew ? "Add at least one charge or activity." : "Add at least one charge, or tap Remove to delete this entry.");
+  const v = $("entryAt").value; const when = v ? new Date(v) : null;
+  if (!when || isNaN(when)) return err("Pick a date and time.");
+  if (when.getTime() > Date.now()+5*60000) return err("That time hasn't happened yet.");
+  const other = $("entryOther").value.replace(/\s+/g," ").trim().slice(0,80);
+  if (entryItems.other_cit && !other) return err("Type what the Other citation was for.");
+  const items = {}; for (const k of keys) items[k] = entryItems[k];
+  const id = entryId || newId(), old = S.logs[id] || null;
+  const doc = old ? {...old} : {via:"added", said:""};
+  doc.items = items; doc.at = when.toISOString(); doc.month = monthKey(when);
+  if (items.other_cit) doc.other = other; else delete doc.other;
+  if (old) doc.edited = new Date().toISOString();
+  if (!old && A.sess && A.dept && A.dept.id) doc.dept = A.dept.id;
+  S.logs[id] = doc;
+  const sids = retotal([doc.at].concat(old ? [old.at] : []));
+  if (!save()){ if (old) S.logs[id] = old; else delete S.logs[id]; retotal([doc.at].concat(old?[old.at]:[])); return; }
+  markLog(id); sids.forEach(s=>markShift(s));
+  closeEntry(); render(); if (dayKey) drawDayLogs();
+  toast(old ? "Entry updated." : "Entry added.");
+});
+$("dayAdd").addEventListener("click", ()=>openEntry(null));
+function viaLabel(d){
+  const v = d.via==="siri" ? "Siri" : d.via==="typed" ? "Typed" : d.via==="count" ? "Count entry" : d.via==="added" ? "Added later" : "Tap";
+  return d.edited ? v+" · edited" : v;
+}
+
+/* ---------- Starting a shift on a day off asks what it is ---------- */
+let offKey = null, offKind = "";
+function calOnStart(startedAt){
+  if (!C.rot) return;
+  const k = dk(new Date(startedAt));
+  if (working(k) || C.asked[k]) return;
+  offKey = k; offKind = "";
+  const d = dayRec(k);
+  $("offText").textContent = d.kind==="off" ? "You marked today as a day off. What is this shift?" : "Today is a day off on your "+C.rot.name+" rotation. What is this shift?";
+  const box = $("offKinds"); box.innerHTML = "";
+  for (const [v,l] of [["ot","Overtime"],["swap","Shift swap"],["comp","Comp time"],["work","Regular shift"]]){
+    const b = document.createElement("button"); b.type="button"; b.textContent=l; b.dataset.v = v; b.setAttribute("aria-pressed","false");
+    b.addEventListener("click", ()=>{ offKind = v; for (const x of box.children) x.setAttribute("aria-pressed", String(x.dataset.v===v)); $("offWithWrap").hidden = v!=="swap"; $("offGo").disabled = false; if (v==="swap") setTimeout(()=>$("offWith").focus(),30); });
+    box.appendChild(b);
+  }
+  $("offWith").value = ""; $("offWithWrap").hidden = true; $("offGo").disabled = true;
+  $("offBox").hidden = false;
+}
+function closeOff(){ $("offBox").hidden = true; offKey = null; }
+$("offSkip").addEventListener("click", ()=>{ if (offKey){ C.asked[offKey] = 1; saveCal(); } closeOff(); });
+$("offForm").addEventListener("submit", e=>{
+  e.preventDefault(); if (!offKey || !offKind) return;
+  C.asked[offKey] = 1;
+  if (offKind!=="work"){
+    const d = C.days[offKey] = {...(C.days[offKey]||{})};
+    d.kind = offKind; d.hours = (C.rot && C.rot.hrs) || 12; d.auto = true; delete d.off;
+    if (offKind==="swap"){ const w = $("offWith").value.replace(/\s+/g," ").trim().slice(0,40); if (w) d.with = w; }
+  } else if (C.days[offKey] && C.days[offKey].kind==="off"){ delete C.days[offKey].kind; cleanDay(offKey); }
+  const lbl = {ot:"Overtime", swap:"Shift swap", comp:"Comp time", work:"Regular shift"}[offKind];
+  if (saveCal()){ closeOff(); renderCal(); toast(lbl+" marked on the calendar."+(offKind==="work"?"":" Hours fill in when you end the shift.")); }
+});
+// When the shift ends, an overtime, swap or comp day takes the real hours worked (unless you typed them yourself).
+function calOnEnd(startedAt, endedAt){
+  const k = dk(new Date(startedAt)), d = C.days[k];
+  if (!d || !d.auto || !(d.kind==="ot"||d.kind==="swap"||d.kind==="comp")) return;
+  const h = r4((new Date(endedAt)-new Date(startedAt))/36e5);
+  if (h>0){ d.hours = Math.min(h, 48); saveCal(); }
+}
+
+// Hide the bottom bar while typing on a phone, so it doesn't ride up on the keyboard.
+document.addEventListener("focusin", e=>{ if (e.target.matches("input:not([type=checkbox]):not([type=radio]),textarea,select")) document.body.classList.add("typing"); });
+document.addEventListener("focusout", ()=>{ setTimeout(()=>{ const a = document.activeElement; if (!a || !a.matches("input,textarea,select")) document.body.classList.remove("typing"); }, 60); });
+
+/* ---------- Court: subpoenas on the calendar, and the court date to write on citations ---------- */
+function courtsOn(k){ return Object.entries(C.court||{}).filter(([,c])=>c.date===k).map(([id,c])=>({...c, _id:id})).sort((a,b)=>(a.time||"").localeCompare(b.time||"")); }
+function cTime(t){ if (!t) return ""; const [h,m] = t.split(":").map(Number); return new Date(2000,0,1,h,m).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}); }
+function cDay(k, long){ return dParse(k).toLocaleDateString(undefined, long ? {weekday:"long",month:"long",day:"numeric",year:"numeric"} : {weekday:"short",month:"short",day:"numeric"}); }
+function courtRow(c, onEdit){
+  const r = document.createElement("div"); r.className = "row";
+  r.innerHTML = `<time></time><div class="what"><div></div><div class="via"></div></div><button class="x" type="button">Edit</button>`;
+  r.querySelector("time").textContent = c.time ? cTime(c.time) : "Court";
+  r.querySelector(".what div").textContent = cDay(c.date) + (c.note ? " · "+c.note : "");
+  r.querySelector(".via").textContent = c.ot ? "Overtime: "+fmtH(c.ot) : (schedWork(c.date) ? "Work day" : (C.rot ? "Day off" : ""));
+  r.querySelector(".x").addEventListener("click", ()=>onEdit(c._id));
+  return r;
+}
+function renderCourts(){
+  const L = $("courtList"); if (!L) return; L.innerHTML = "";
+  const today = dk(new Date());
+  const up = Object.entries(C.court||{}).filter(([,c])=>c.date>=today).map(([id,c])=>({...c,_id:id})).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
+  if (!up.length){ L.innerHTML = `<div class="empty">No upcoming court dates. Tap Add a subpoena when you get one.</div>`; return; }
+  for (const c of up.slice(0,8)) L.appendChild(courtRow(c, openCourt));
+}
+function drawDayCourts(){
+  const L = $("dayCourts"); L.innerHTML = "";
+  const list = courtsOn(dayKey);
+  if (!list.length){ L.innerHTML = `<div class="empty">No court this day.</div>`; return; }
+  for (const c of list) L.appendChild(courtRow(c, openCourt));
+}
+let courtId = null;
+function courtOtText(){
+  const k = $("courtDate").value;
+  const off = k && C.rot && !schedWork(k);
+  $("courtOtLabel").firstChild.textContent = off ? "Overtime hours (day off)" : "Overtime hours";
+  $("courtOtHint").textContent = !k ? "" : off ? "This is a day off on your rotation, so court is usually overtime. Fill in the hours after court; they count toward your overtime." : "Leave blank if court falls inside your regular shift.";
+}
+function openCourt(id, k){
+  const c = id && C.court[id];
+  courtId = c ? id : null;
+  $("courtTitle").textContent = c ? "Edit subpoena" : "Add a subpoena";
+  $("courtDate").value = c ? c.date : (k || dk(new Date()));
+  $("courtTime").value = c ? (c.time||"") : "";
+  $("courtNote").value = c ? (c.note||"") : "";
+  $("courtOt").value = c && c.ot ? r4(c.ot) : "";
+  $("courtDel").hidden = !c; $("courtDel").textContent = "Remove"; $("courtDel").classList.remove("armed");
+  $("courtErr").hidden = true; courtOtText();
+  $("courtBox").hidden = false;
+}
+function closeCourt(){ $("courtBox").hidden = true; courtId = null; }
+$("courtDate").addEventListener("input", courtOtText);
+$("courtCancel").addEventListener("click", closeCourt);
+$("courtBox").addEventListener("click", e=>{ if (e.target.id==="courtBox") closeCourt(); });
+$("courtNew").addEventListener("click", ()=>openCourt(null));
+$("dayCourtAdd").addEventListener("click", ()=>openCourt(null, dayKey));
+function afterCourt(msg){ closeCourt(); renderCal(); render(); if (dayKey && !$("dayBox").hidden) drawDayCourts(); toast(msg); }
+$("courtDel").addEventListener("click", ()=>{
+  const b = $("courtDel"); if (!courtId) return;
+  if (!b.classList.contains("armed")){ b.classList.add("armed"); b.textContent = "Remove?"; setTimeout(()=>{ b.classList.remove("armed"); b.textContent = "Remove"; }, 3000); return; }
+  const old = C.court[courtId]; delete C.court[courtId];
+  if (!saveCal()){ C.court[courtId] = old; return; }
+  afterCourt("Court date removed.");
+});
+$("courtForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const err = t=>{ $("courtErr").textContent = t; $("courtErr").hidden = false; };
+  const date = $("courtDate").value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return err("Pick the court date.");
+  const rec = {date, time:$("courtTime").value||"", note:$("courtNote").value.replace(/\s+/g," ").trim().slice(0,60)};
+  const ot = numIn($("courtOt").value); if (ot) rec.ot = ot;
+  if (!rec.time) delete rec.time; if (!rec.note) delete rec.note;
+  const id = courtId || ("c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  const old = C.court[id]; C.court[id] = rec;
+  if (!saveCal()){ if (old) C.court[id] = old; else delete C.court[id]; return; }
+  afterCourt(old ? "Court date updated." : "Subpoena added to "+cDay(date)+".");
+});
+
+// The court date to write on citations: typed in once, shown at the top of the Log and Calendar until changed.
+function renderCite(){
+  const c = C.cite, today = dk(new Date());
+  const up = Object.values(C.court||{}).filter(x=>x.date>=today).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")))[0];
+  document.querySelectorAll("[data-cite]").forEach(card=>{
+    const b = card.querySelector("b"), sub = card.querySelector(".sub2"), btn = card.querySelector("button");
+    card.classList.toggle("unset", !c); card.classList.toggle("stale", !!(c && c.date < today));
+    b.textContent = c ? cDay(c.date, false)+(c.time ? " · "+cTime(c.time) : "") : "Not set";
+    const lines = [];
+    if (c && c.date < today) lines.push("This date has passed. Tap Change to set the next one.");
+    if (!c) lines.push("Tap Set to add the court date you write on tickets.");
+    if (up) lines.push("Your next subpoena: "+cDay(up.date)+(up.time ? " at "+cTime(up.time) : ""));
+    sub.textContent = lines.join(" "); sub.hidden = !lines.length;
+    btn.textContent = c ? "Change" : "Set";
+  });
+}
+document.querySelectorAll("[data-cite] button").forEach(b=>b.addEventListener("click", openCite));
+function openCite(){
+  $("citeDate").value = C.cite ? C.cite.date : ""; $("citeTime").value = C.cite ? (C.cite.time||"") : "";
+  $("citeClear").hidden = !C.cite; $("citeErr").hidden = true; $("citeBox").hidden = false;
+}
+function closeCite(){ $("citeBox").hidden = true; }
+$("citeCancel").addEventListener("click", closeCite);
+$("citeBox").addEventListener("click", e=>{ if (e.target.id==="citeBox") closeCite(); });
+$("citeClear").addEventListener("click", ()=>{ const old = C.cite; C.cite = null; if (!saveCal()){ C.cite = old; return; } closeCite(); renderCite(); toast("Citation court date cleared."); });
+$("citeForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const date = $("citeDate").value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)){ $("citeErr").textContent = "Pick the court date."; $("citeErr").hidden = false; return; }
+  const old = C.cite; C.cite = {date}; if ($("citeTime").value) C.cite.time = $("citeTime").value;
+  if (!saveCal()){ C.cite = old; return; }
+  closeCite(); renderCite(); toast("Court date saved. It shows at the top of the Log.");
+});
 
 
 buildTiles();
@@ -1983,6 +3318,7 @@ if (!storageOK) showBanner("This browser won't let Shift Log save. Turn off Priv
 render();
 handleHash();
 window.addEventListener("hashchange", handleHash);
+startSync();
 </script>
 </body>
 </html>
