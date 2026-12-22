@@ -3903,6 +3903,15 @@ document.querySelectorAll("#roleSeg button").forEach(b=>b.addEventListener("clic
 }
 }
 
+/* The live app's offline helper covers the whole site. Give the demo its own (it caches nothing), and if the live
+   helper saved this demo page as its offline copy on a first visit, remove it so the live app never shows the demo. */
+if ("serviceWorker" in navigator && location.protocol==="https:"){
+  navigator.serviceWorker.register("sw.js", {scope:"./"}).catch(()=>{});
+  const liveIdx = new URL("../index.html", location.href).href;
+  const clean = () => { if (!window.caches) return; caches.keys().then(ks=>Promise.all(ks.filter(k=>k.indexOf("dutylog-main-")===0).map(k=>caches.open(k).then(c=>c.match(liveIdx).then(r=>r ? r.text().then(t=>{ if (t.indexOf("phqdemo.")>=0) return c.delete(liveIdx); }) : null))))).catch(()=>{}); };
+  setTimeout(clean, 2500); setTimeout(clean, 9000);
+}
+
 buildTiles();
 try { demoStore.setItem("dutylog.test","1"); demoStore.removeItem("dutylog.test"); }
 catch(e){ storageOK = false; }
