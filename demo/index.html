@@ -3395,7 +3395,7 @@ function armed(btn, label, fn){
 /* ---------- Reset ---------- */
 function resetDemo(){
   demoStore.clearAll();
-  try { history.replaceState(null, "", location.pathname); } catch(e){}
+  try { history.replaceState(null, "", location.pathname + location.search); } catch(e){}
   location.reload();
 }
 $("toolsReset").addEventListener("click", e=>armed(e.currentTarget, "Tap again to reset", resetDemo));
@@ -3415,7 +3415,7 @@ renderAcct = function(){
   const box = $("acctBody"); if (!box) return;
   $("reviewSec").hidden = false;
   $("dataText").textContent = "Your log is saved on this phone and in your account, so it matches on every phone and computer you sign in on. (This is a demo with sample data. Change anything you like. Reset demo brings the sample data back.)";
-  $("verLine").textContent = "PatrolHQ v"+APP_VERSION+" · demo with sample data · works offline · d4";
+  $("verLine").textContent = "PatrolHQ v"+APP_VERSION+" · demo with sample data · works offline";
   const ag = DJ("phq.agency", {dept:"Demo Police Dept"});
   box.innerHTML = `<p class="acct-line">Signed in as <b>${esc(ME.email)}</b></p><p class="acct-line">Department: <b>${esc(ag.dept)}</b> (monthly form on)</p><p class="acct-line acct-status">Synced just now. Everything matches on your phone and computer.</p>
     <div class="acts-row">${acctButton("Sync now","acctSync")}${acctButton("Sign out","acctOut")}${acctButton("Reset demo","acctReset")}</div>`;
