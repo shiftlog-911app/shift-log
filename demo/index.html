@@ -1068,8 +1068,8 @@ var DEMO_LOCKED_ENC = {"kdf":"PBKDF2-SHA256","cipher":"AES-GCM-256","iter":60000
     [3, {dwls:1, no_insurance:1}, "dwls and no insurance"], [4, {stop_sign:1}, "stop sign"], [3, {red_light:1}, "red light"],
     [3, {careless:1}, "careless driving"], [4, {equipment:1}, "headlight out"], [1, {child_restraint:1}, "child seat"],
     [1, {reckless:1}, "reckless driving"], [1, {passing:1}, "improper passing"], [2, {other_cit:1}, "ticket", "Following too close"],
-    [2, {other_cit:1}, "ticket", "No turn signal"], [12, {calls:1}, "call"], [6, {reports:1}, "offense report"],
-    [4, {accidents:1}, "wreck"], [9, {assist:1}, "citizen assist"], [1, {special:1}, "special assignment"],
+    [2, {other_cit:1}, "ticket", "No turn signal"], [30, {calls:1}, "call"], [8, {reports:1}, "offense report"],
+    [4, {accidents:1}, "wreck"], [14, {assist:1}, "citizen assist"], [1, {special:1}, "special assignment"],
     [2, {misd:1}, "misdemeanor arrest"], [2, {warrant:1}, "warrant"], [2, {drug_misd:1, misd:1}, "misd drugs arrest"],
     [1, {dui:1}, "dui"], [1, {felony:1, drug_fel:1}, "felony drugs"], [0.5, {warrant_fel:1}, "felony warrant"], [0.4, {dui_drug:1}, "dui drugs"],
   ];
@@ -1090,7 +1090,7 @@ var DEMO_LOCKED_ENC = {"kdf":"PBKDF2-SHA256","cipher":"AES-GCM-256","iter":60000
     const id = "d" + (++n).toString(36) + Math.floor(rnd()*1e6).toString(36);
     const items = {...e[1]};
     const v = rnd();
-    const via = e[1].other_cit ? "tap" : (v < .5 ? "tap" : v < .85 ? "say" : "siri");
+    const via = e[1].other_cit ? "tap" : (v < .5 ? "tap" : v < .85 ? "typed" : "siri");
     const doc = {month: mk(when), at: when.toISOString(), items, via, said: via==="tap" ? Object.keys(items).map(k=>LABELS[k]).join(", ") : e[2]};
     if (e[3]) { doc.other = e[3]; doc.said = "Other"; }
     S.logs[id] = doc;
@@ -1174,7 +1174,7 @@ var DEMO_LOCKED_ENC = {"kdf":"PBKDF2-SHA256","cipher":"AES-GCM-256","iter":60000
 
   const mkM = mk(now);
   const monthStart = 52504 - 1184;
-  const MILES = {car:"14", setupOdo:48210, setupAt:ago(70), months:{
+  const MILES = {car:"14", setupOdo:monthStart-2318-2264, setupAt:new Date(now.getFullYear(), now.getMonth()-2, 1, 18).toISOString(), months:{
     [prev2]: {segs:[{car:"14", start:monthStart-2318-2264, end:monthStart-2318}], sent:true},
     [prevM]: {segs:[{car:"14", start:monthStart-2318, end:monthStart}], sent:true},
     [mkM]: {segs:[{car:"14", start:monthStart, end:52504}]},
@@ -2298,7 +2298,7 @@ function layoutReport(d){
 
   // Left: Monthly Citation Report
   const lx = 54, lr = 372, lc = (lx+lr)/2;
-  C(lc, 62, "FLORENCE POLICE DEPARTMENT", 12);
+  C(lc, 62, "DEMO POLICE DEPARTMENT", 12);
   C(lc, 80, "MONTHLY CITATION REPORT", 10);
   F(lx, 106, "OFFICER", d.name, lr, 9);
   F(lx, 125, "BADGE#", d.badge, lr, 9);
@@ -2321,7 +2321,7 @@ function layoutReport(d){
 
   // Right: Monthly Activity Report
   const rx = 420, rr = 738, rc = (rx+rr)/2;
-  C(rc, 62, "FLORENCE POLICE DEPARTMENT", 12);
+  C(rc, 62, "DEMO POLICE DEPARTMENT", 12);
   C(rc, 80, "MONTHLY ACTIVITY REPORT", 10);
   F(rx, 116, "MONTH:", d.month, 596, 10);
   F(608, 116, "BADGE NO:", d.badge, rr, 10);
@@ -2412,8 +2412,8 @@ function reportMonth(n){
 }
 async function printReport(){
   if (!SHARE_PDF){ window.print(); return; }
-  const name = "FPD-monthly-report-"+viewMonth+".pdf";
-  const file = new File([reportPdf(layoutReport(reportData(viewMonth)), "FPD Monthly Report - "+monthName(viewMonth))], name, {type:"application/pdf"});
+  const name = "monthly-report-"+viewMonth+".pdf";
+  const file = new File([reportPdf(layoutReport(reportData(viewMonth)), "Monthly Report - "+monthName(viewMonth))], name, {type:"application/pdf"});
   try {
     if (navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:"Monthly report"}); return; }
   } catch(e){ if (e && e.name==="AbortError") return; }
