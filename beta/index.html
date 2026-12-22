@@ -840,7 +840,7 @@ body.typing{--tabh:0px}
 
 <script>
 "use strict";
-const APP_VERSION = "5.5.0";
+const APP_VERSION = "5.5.1";
 
 /* ---------- Categories. Never rename a key: stats are stored by key. ---------- */
 const CATS = [
@@ -1420,8 +1420,8 @@ $("wipeBtn").addEventListener("click", ()=>{
    What stays only on this phone: notes pages, templates, name/badge/miles, and the words typed or said for
    each entry. Everything works signed out, just like before. The publishable key below is meant to be in a
    web page; the database only lets each signed-in person read and write their own rows. */
-const SB_URL = "";   // the Project URL, like https://abcdefgh.supabase.co
-const SB_KEY = "";   // the publishable key, starts with sb_publishable_
+const SB_URL = "https://csiylbwbdjetwpvodzrm.supabase.co";   // the Project URL, like https://abcdefgh.supabase.co
+const SB_KEY = "sb_publishable_UUgCkP1hFFA1MZMggajYpA_nHC5Z9YO";   // the publishable key, starts with sb_publishable_
 const SB_ON = /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(SB_URL) && /^sb_publishable_/.test(SB_KEY);
 const AKEY = "dutylog."+CHANNEL+".account";
 const emptyAcct = () => ({sess:null, linked:null, pend:{log:{}, shift:{}, state:0}, seq:0, lastPull:"", syncedAt:"", err:"", dept:null, email:""});
