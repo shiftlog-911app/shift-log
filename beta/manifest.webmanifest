@@ -1,7 +1,7 @@
 {
-  "name": "Shift Log Beta",
-  "short_name": "SL Beta",
-  "description": "Test version of Shift Log. Its log is kept apart from the real one.",
+  "name": "PatrolHQ Beta",
+  "short_name": "PHQ Beta",
+  "description": "Test version of PatrolHQ. Its log is kept apart from the real one.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -9,8 +9,21 @@
   "background_color": "#0f1318",
   "theme_color": "#0f1318",
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

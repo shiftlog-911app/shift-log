@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Shift Log</title>
+<title>PatrolHQ</title>
 <meta name="description" content="Patrol activity tracker. Data stays on this device.">
 <meta name="theme-color" content="#0f1318">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="SL Beta">
+<meta name="apple-mobile-web-app-title" content="PHQ Beta">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -333,18 +333,18 @@ body.typing{--tabh:0px}
 <div class="wrap">
   <header>
     <div>
-      <h1>Shift Log</h1>
+      <h1>PatrolHQ</h1>
       <div class="sub" id="monthLabel">Patrol activity</div>
     </div>
     <div class="today"><span id="todayCount">0</span><small>This shift</small></div>
   </header>
 
-  <div class="betabar" id="betaBar" hidden><b>Beta</b><span id="betaText">Test version. Its log is separate from your real Shift Log.</span></div>
+  <div class="betabar" id="betaBar" hidden><b>Beta</b><span id="betaText">Test version. Its log is separate from your real one.</span></div>
 
 
   <div class="view" id="logView" role="tabpanel" aria-labelledby="tabLog">
   <div class="banner" id="installTip" hidden>
-    <span id="installText">Add this to your Home Screen: tap Share, then <b>Add to Home Screen</b>. Open Shift Log from that icon from then on.</span>
+    <span id="installText">Add this to your Home Screen: tap Share, then <b>Add to Home Screen</b>. Open PatrolHQ from that icon from then on.</span>
     <button type="button" id="installClose" aria-label="Hide tip">✕</button>
   </div>
 
@@ -431,9 +431,9 @@ body.typing{--tabh:0px}
 
   <details>
     <summary>Log hands-free with Siri (Safari only)</summary>
-    <p>Siri shortcuts open links in Safari, and Safari keeps its own log apart from the Home Screen icon. Only set this up if you use Shift Log in Safari instead of the icon.</p>
+    <p>Siri shortcuts open links in Safari, and Safari keeps its own log apart from the Home Screen icon. Only set this up if you use PatrolHQ in Safari instead of the icon.</p>
     <ol>
-      <li>In Shortcuts, make a new shortcut named <b>Shift log</b>.</li>
+      <li>In Shortcuts, make a new shortcut named <b>PatrolHQ</b>.</li>
       <li>Add <b>Dictate Text</b> (Stop Listening: After Pause).</li>
       <li>Add <b>Change Case</b> → lowercase, then <b>Replace Text</b>: find <code>[^a-z0-9]+</code> (Regular Expression on), replace with <code>-</code>.</li>
       <li>Add <b>Format Date</b> on Current Date, custom format <code>yyyyMMddHHmmss</code>.</li>
@@ -610,7 +610,7 @@ body.typing{--tabh:0px}
   </div>
 
 
-  <p class="foot" id="verLine">Shift Log v5 · works offline · data stays on this device</p>
+  <p class="foot" id="verLine">PatrolHQ v5 · works offline · data stays on this device</p>
 </div>
 
   <nav class="tabbar" id="tabbar" role="tablist" aria-label="Sections">
@@ -841,7 +841,7 @@ body.typing{--tabh:0px}
 
 <script>
 "use strict";
-const APP_VERSION = "5.5.2";
+const APP_VERSION = "5.6.0";
 
 /* ---------- Categories. Never rename a key: stats are stored by key. ---------- */
 const CATS = [
@@ -1338,12 +1338,12 @@ $("copy").addEventListener("click", async ()=>{
 /* ---------- Backup / restore / erase ---------- */
 $("backupBtn").addEventListener("click", async ()=>{
   const d = new Date();
-  const name = "shift-log-"+(CHANNEL==="beta"?"beta-":"")+"backup-"+d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+".json";
+  const name = "patrolhq-"+(CHANNEL==="beta"?"beta-":"")+"backup-"+d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+".json";
   const json = JSON.stringify({app:"shift-log", format:1, version:APP_VERSION, exportedAt:d.toISOString(), data:S, notes:N, templates:T, cal:C}, null, 1);
   const file = new File([json], name, {type:"application/json"});
   try {
     if (navigator.canShare && navigator.canShare({files:[file]})){
-      await navigator.share({files:[file], title:"Shift Log backup"});
+      await navigator.share({files:[file], title:"PatrolHQ backup"});
       toast("Backup ready. Save it to Files.");
       return;
     }
@@ -1403,7 +1403,7 @@ $("restoreFile").addEventListener("change", async e=>{
       toast(`Restored. ${added} new ${added===1?"entry":"entries"}`+(extra.length ? ", "+extra.join(" and ") : "")+" added.");
       saveAcct(); syncSoon();
     }
-  } catch(err){ toast("That file isn't a Shift Log backup."); }
+  } catch(err){ toast("That file isn't a PatrolHQ backup."); }
 });
 $("wipeBtn").addEventListener("click", ()=>{
   const b = $("wipeBtn");
@@ -1611,10 +1611,10 @@ function renderAcct(){
     ? "Your log is saved on this phone and in your account, so it matches on every phone and computer you sign in on. Notes pages, templates, your name, badge and miles, and the words you typed for each entry stay only on this phone, so keep saving a backup now and then."
     : "Your log lives only on this phone. Nothing is sent anywhere, and nobody else can see it. If you delete the app or clear Safari's website data, the log is gone, so save a backup now and then. Backups include your notes pages and your own report templates, and private pages stay locked inside the backup. Anything typed into a template's blanks is never in a backup.";
   if (CHANNEL==="beta"){
-    $("betaText").textContent = on ? "Test version. Signed in, so it shows your account's log." : "Test version. Its log is separate from your real Shift Log.";
-    $("verLine").textContent = "Shift Log v"+APP_VERSION+" BETA · "+(on ? "log synced to your account" : "test log, kept apart from your real one");
+    $("betaText").textContent = on ? "Test version. Signed in, so it shows your account's log." : "Test version. Its log is separate from your real one.";
+    $("verLine").textContent = "PatrolHQ v"+APP_VERSION+" BETA · "+(on ? "log synced to your account" : "test log, kept apart from your real one");
   } else {
-    $("verLine").textContent = "Shift Log v"+APP_VERSION.split(".")[0]+" · works offline · "+(on ? "log synced to your account" : "data stays on this device");
+    $("verLine").textContent = "PatrolHQ v"+APP_VERSION.split(".")[0]+" · works offline · "+(on ? "log synced to your account" : "data stays on this device");
   }
   if (!SB_ON){
     box.innerHTML = `<p>Sign-in isn't turned on yet. Once it is, you'll sign in with your email and a link we send you, and this log will match on every phone and computer you use. Until then everything stays on this phone, like always.</p>`;
@@ -1859,14 +1859,14 @@ const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platfo
 const TIP_KEY = "dutylog."+CHANNEL+".tipHidden";
 let tipHidden = false; try { tipHidden = localStorage.getItem(TIP_KEY)==="1"; } catch(e){}
 if (!standalone && !tipHidden){
-  if (!isIOS) $("installText").innerHTML = "Install this on your phone: open the browser menu, then <b>Add to Home screen</b> or <b>Install app</b>. Open Shift Log from that icon from then on.";
+  if (!isIOS) $("installText").innerHTML = "Install this on your phone: open the browser menu, then <b>Add to Home screen</b> or <b>Install app</b>. Open PatrolHQ from that icon from then on.";
   $("installTip").hidden = false;
 }
 $("installClose").addEventListener("click", ()=>{ $("installTip").hidden = true; try { localStorage.setItem(TIP_KEY,"1"); } catch(e){} });
 
 $("siriUrl").textContent = location.origin + location.pathname;
 if (CHANNEL==="beta"){
-  document.title = "Shift Log Beta";
+  document.title = "PatrolHQ Beta";
   $("betaBar").hidden = false;
 }
 
@@ -2007,7 +2007,7 @@ function reportPdf(ops, title){
     "<< /Length "+c.length+" >>\nstream\n"+c+"endstream",
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
-    "<< /Title ("+esc(plain(title))+") /Producer (Shift Log) >>",
+    "<< /Title ("+esc(plain(title))+") /Producer (PatrolHQ) >>",
   ];
   let out = "%PDF-1.4\n"; const at = [];
   objs.forEach((o,i)=>{ at.push(out.length); out += (i+1)+" 0 obj\n"+o+"\nendobj\n"; });
@@ -2339,7 +2339,7 @@ $("passForm").addEventListener("submit", async e=>{
 $("privSwitch").addEventListener("click", ()=>{
   if (!cur) return;
   const p = N.pages[cur.id];
-  if (!CRYPTO_OK){ toast("Private pages need Shift Log opened from its https link."); return; }
+  if (!CRYPTO_OK){ toast("Private pages need PatrolHQ opened from its https link."); return; }
   openPass(p && p.private ? "off" : "set");
 });
 $("changePass").addEventListener("click", ()=>openPass("change"));
@@ -3366,7 +3366,7 @@ $("citeForm").addEventListener("submit", e=>{
 buildTiles();
 try { localStorage.setItem("dutylog.test","1"); localStorage.removeItem("dutylog.test"); }
 catch(e){ storageOK = false; }
-if (!storageOK) showBanner("This browser won't let Shift Log save. Turn off Private Browsing, then reopen it.");
+if (!storageOK) showBanner("This browser won't let PatrolHQ save. Turn off Private Browsing, then reopen it.");
 render();
 signInFromAddress();
 handleHash();
