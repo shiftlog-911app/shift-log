@@ -652,17 +652,18 @@ body.typing{--tabh:0px}
     <div id="signStep1">
       <label for="signEmail">Your email</label>
       <input id="signEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" enterkeyhint="send">
-      <p class="hint" style="margin:8px 0 0">We'll email you a 6-digit code. No password to remember.</p>
+      <p class="hint" style="margin:8px 0 0">We'll email you a sign-in link. No password to remember.</p>
     </div>
     <div id="signStep2" hidden>
-      <label for="signCode" id="signCodeLabel">Enter the code we emailed you</label>
-      <input id="signCode" class="code-in" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="10" placeholder="000000" enterkeyhint="done">
-      <div class="acts-row"><button class="ghost" type="button" id="signResend">Send a new code</button><button class="ghost" type="button" id="signOther">Use another email</button></div>
+      <label for="signCode" id="signCodeLabel">Paste the sign-in link from the email</label>
+      <p class="hint" style="margin:0 0 8px">Open the email from Supabase. Press and hold the sign-in link, tap Copy Link, then come back here and tap Paste. Don't tap the link itself.</p>
+      <input id="signCode" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="4000" placeholder="Paste the link here" enterkeyhint="done">
+      <div class="acts-row"><button class="ghost" type="button" id="signPaste">Paste</button><button class="ghost" type="button" id="signResend">Send a new link</button><button class="ghost" type="button" id="signOther">Use another email</button></div>
     </div>
     <p class="err" id="signErr" hidden></p>
     <div class="acts">
       <button class="ghost" type="button" id="signCancel">Cancel</button>
-      <button class="btn" type="submit" id="signGo">Send code</button>
+      <button class="btn" type="submit" id="signGo">Send link</button>
     </div>
   </form>
 </div>
@@ -840,7 +841,7 @@ body.typing{--tabh:0px}
 
 <script>
 "use strict";
-const APP_VERSION = "5.5.1";
+const APP_VERSION = "5.5.2";
 
 /* ---------- Categories. Never rename a key: stats are stored by key. ---------- */
 const CATS = [
@@ -1415,7 +1416,7 @@ $("wipeBtn").addEventListener("click", ()=>{
 });
 
 /* ---------- Account & sync ----------
-   Optional sign-in (email + 6-digit code) through the free Supabase project. When signed in, entries and
+   Optional sign-in (email + sign-in link you copy and paste) through the free Supabase project. When signed in, entries and
    ended shifts are copied to the account, so the live app, the beta and any computer show the same log.
    What stays only on this phone: notes pages, templates, name/badge/miles, and the words typed or said for
    each entry. Everything works signed out, just like before. The publishable key below is meant to be in a
@@ -1616,7 +1617,7 @@ function renderAcct(){
     $("verLine").textContent = "Shift Log v"+APP_VERSION.split(".")[0]+" · works offline · "+(on ? "log synced to your account" : "data stays on this device");
   }
   if (!SB_ON){
-    box.innerHTML = `<p>Sign-in isn't turned on yet. Once it is, you'll sign in with your email and a 6-digit code, and this log will match on every phone and computer you use. Until then everything stays on this phone, like always.</p>`;
+    box.innerHTML = `<p>Sign-in isn't turned on yet. Once it is, you'll sign in with your email and a link we send you, and this log will match on every phone and computer you use. Until then everything stays on this phone, like always.</p>`;
     return;
   }
   if (!A.sess){
@@ -1657,8 +1658,8 @@ function signErr(t){ const e = $("signErr"); e.textContent = t||""; e.hidden = !
 function setSignStep(n){
   signStep = n;
   $("signStep1").hidden = n!==1; $("signStep2").hidden = n!==2;
-  $("signGo").textContent = n===1 ? "Send code" : "Sign in";
-  $("signCodeLabel").textContent = "Enter the code we emailed to "+(A.email||"you");
+  $("signGo").textContent = n===1 ? "Send link" : "Sign in";
+  $("signCodeLabel").textContent = "Paste the sign-in link we emailed to "+(A.email||"you");
   signErr("");
   setTimeout(()=>(n===1 ? $("signEmail") : $("signCode")).focus(), 30);
 }
@@ -1675,28 +1676,40 @@ async function sendCode(){
   if (lastSend && wait>0 && email===A.email){ signErr(`Wait ${wait} seconds, then try again.`); return false; }
   $("signGo").disabled = true;
   try {
-    await sbFetch("/auth/v1/otp", {method:"POST", body:JSON.stringify({email, create_user:true})}, false);
+    const back = encodeURIComponent(location.origin + location.pathname);
+    await sbFetch("/auth/v1/otp?redirect_to="+back, {method:"POST", body:JSON.stringify({email, create_user:true})}, false);
     A.email = email; saveAcct(); lastSend = Date.now();
     return true;
   } catch(e){
     if (e.code==="offline") signErr("No signal. Try again when you're online.");
-    else if (e.status===429) signErr("Too many codes asked for. Wait a minute, then try again.");
-    else signErr("Couldn't send the code. Check the email address and try again.");
+    else if (e.status===429) signErr("Too many sign-in emails asked for. Wait a few minutes, then try again.");
+    else signErr("Couldn't send the email. Check the email address and try again.");
     return false;
   } finally { $("signGo").disabled = false; }
 }
 async function checkCode(){
-  const token = $("signCode").value.replace(/\D/g,"");
-  if (token.length<6){ signErr("Enter the code from the email."); return; }
+  const raw = $("signCode").value.trim();
+  const link = readSignLink(raw);
+  const digits = raw.replace(/\D/g,"");
+  let req;
+  if (link) req = {type:link.type, token_hash:link.hash};
+  else if (/^\d{6,10}$/.test(raw.replace(/\s/g,""))) req = {type:"email", email:A.email, token:digits};
+  else { signErr(raw ? "That doesn't look like the sign-in link. In the email, press and hold the link, tap Copy Link, then paste it here." : "Paste the sign-in link from the email."); return; }
   $("signGo").disabled = true;
   try {
-    const b = await sbFetch("/auth/v1/verify", {method:"POST", body:JSON.stringify({type:"email", email:A.email, token})}, false);
+    let b;
+    try { b = await sbFetch("/auth/v1/verify", {method:"POST", body:JSON.stringify(req)}, false); }
+    catch(e1){
+      // Older and newer Supabase versions name the sign-in link's type differently; try the other name once.
+      if (!req.token_hash || req.type!=="magiclink" || e1.code==="offline") throw e1;
+      b = await sbFetch("/auth/v1/verify", {method:"POST", body:JSON.stringify({...req, type:"email"})}, false);
+    }
     takeSession(b); A.err = "";
     closeSign();
     await afterSignIn();
   } catch(e){
     if (e.code==="offline") signErr("No signal. Try again when you're online.");
-    else signErr("That code didn't work. It may be mistyped or more than an hour old. Tap Send a new code if you need one.");
+    else signErr("That link didn't work. It may have been used already (tapping it uses it up) or be more than an hour old. Tap Send a new link.");
   } finally { $("signGo").disabled = false; }
 }
 $("signForm").addEventListener("submit", async e=>{
@@ -1704,11 +1717,50 @@ $("signForm").addEventListener("submit", async e=>{
   if (signStep===1){ if (await sendCode()) setSignStep(2); }
   else checkCode();
 });
-$("signCode").addEventListener("input", ()=>{ $("signCode").value = $("signCode").value.replace(/\D/g,"").slice(0,10); signErr(""); });
-$("signResend").addEventListener("click", async ()=>{ $("signEmail").value = A.email; if (await sendCode()){ signErr(""); toast("New code sent. Check your email."); } });
+$("signCode").addEventListener("input", ()=>signErr(""));
+$("signPaste").addEventListener("click", async ()=>{
+  try {
+    const t = await navigator.clipboard.readText();
+    if (t){ $("signCode").value = t.trim(); signErr(""); if (readSignLink(t)) checkCode(); }
+    else signErr("Nothing copied yet. Press and hold the link in the email and tap Copy Link.");
+  } catch(e){ signErr("Couldn't paste automatically. Press and hold in the box above and tap Paste."); $("signCode").focus(); }
+});
+$("signResend").addEventListener("click", async ()=>{ $("signEmail").value = A.email; if (await sendCode()){ signErr(""); $("signCode").value = ""; toast("New link sent. Check your email."); } });
 $("signOther").addEventListener("click", ()=>setSignStep(1));
 $("signCancel").addEventListener("click", closeSign);
 $("signBox").addEventListener("click", e=>{ if (e.target.id==="signBox") closeSign(); });
+
+/* The sign-in email holds a link like https://<project>.supabase.co/auth/v1/verify?token=...&type=magiclink.
+   Pasting it here signs in right inside this app (on iPhone, tapping it would open Safari instead, which
+   keeps its own separate copy of the app). Mail apps sometimes wrap links, so unwrap before reading. */
+function readSignLink(text){
+  let t = String(text||"").trim();
+  for (let i=0; i<4; i++){
+    const m = t.match(/[?&]token=([A-Za-z0-9_.-]{8,})/);
+    if (m){
+      const ty = (t.match(/[?&]type=([a-z_]+)/)||[])[1] || "magiclink";
+      return {hash:m[1], type:["signup","magiclink","email","invite"].includes(ty) ? ty : "magiclink"};
+    }
+    try { const d = decodeURIComponent(t); if (d===t) break; t = d; } catch(e){ break; }
+  }
+  return null;
+}
+/* If someone does tap the link and it brings them back here, finish signing in from the address. */
+async function signInFromAddress(){
+  if (!SB_ON || !location.hash || location.hash.length<2) return;
+  const q = new URLSearchParams(location.hash.slice(1));
+  const clear = () => { try { history.replaceState(null, "", location.pathname + location.search); } catch(e){} };
+  if (q.get("error_description")){ clear(); toast("That sign-in link didn't work. Open Backup & your data and sign in again."); return; }
+  const at = q.get("access_token"), rt = q.get("refresh_token");
+  if (!at || !rt) return;
+  clear();
+  try {
+    const user = await sbFetch("/auth/v1/user", {headers:{Authorization:"Bearer "+at}}, false);
+    takeSession({access_token:at, refresh_token:rt, expires_in:+q.get("expires_in")||3600, expires_at:+q.get("expires_at")||0, user});
+    A.err = ""; saveAcct();
+    await afterSignIn();
+  } catch(e){ toast("Couldn't finish signing in. Open Backup & your data and sign in again."); }
+}
 
 /* First sign-in on this phone: decide what happens to the entries already here. */
 async function afterSignIn(){
@@ -3316,6 +3368,7 @@ try { localStorage.setItem("dutylog.test","1"); localStorage.removeItem("dutylog
 catch(e){ storageOK = false; }
 if (!storageOK) showBanner("This browser won't let Shift Log save. Turn off Private Browsing, then reopen it.");
 render();
+signInFromAddress();
 handleHash();
 window.addEventListener("hashchange", handleHash);
 startSync();
