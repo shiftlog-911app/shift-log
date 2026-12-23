@@ -1,6 +1,6 @@
 // PatrolHQ offline cache (cache names keep the old "dutylog-" prefix on purpose). Bump RELEASE on every release so phones pick up the new files.
 // The same file serves the main app and the beta copy in /beta/; each keeps its own cache.
-const RELEASE = "5.8.0";
+const RELEASE = "5.9.0";
 const SCOPE = new URL(self.registration.scope).pathname;
 const CHANNEL = SCOPE.endsWith("/beta/") ? "beta" : "main";
 const PREFIX = "dutylog-" + CHANNEL + "-";
@@ -10,7 +10,8 @@ const FILES = [
   "./fonts/barlow-condensed-600.woff2", "./fonts/barlow-condensed-700.woff2",
   "./fonts/ibm-plex-mono-500.woff2", "./fonts/ibm-plex-mono-600.woff2", "./fonts/ibm-plex-sans-400.woff2",
   "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png",
-  "./icons/icon-maskable-512.png", "./icons/favicon-32.png"
+  "./icons/icon-maskable-512.png", "./icons/favicon-32.png",
+  "./icons/favicon.ico", "./icons/patrolhq-lockup.png"
 ];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
