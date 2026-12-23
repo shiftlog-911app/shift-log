@@ -278,6 +278,8 @@ body.typing{--tabh:0px}
 .tg.sw{background:var(--ink);color:var(--bg)}
 .tg.ct{background:var(--good);color:#fff}
 .tg.off{border:1px solid var(--muted);color:var(--muted);padding:1px 3px}
+.tg.vac{border:1px solid var(--good);color:var(--good);padding:1px 3px}
+.tg.sk{border:1px solid var(--warn);color:var(--warn);padding:1px 3px}
 .tg.lg{font-family:var(--mono);font-weight:600;color:var(--ink);padding:2px 1px}
 .cd.mini{min-height:36px;padding:3px 4px}
 .cal-legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted);align-items:center}
@@ -314,6 +316,13 @@ body.typing{--tabh:0px}
 .big3 div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:2px}
 .big3 b{font-family:var(--mono);font-size:24px;line-height:1.1}
 .big3 small{font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.leave2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.leave2>div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.leave2 small{font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.leave2 b{font-family:var(--mono);font-size:26px;line-height:1.1}
+.leave2 .sub{font-size:12px;color:var(--muted)}
+.leave2 .short b,.leave2 .short .sub{color:var(--warn)}
+.lv-sec{font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin-bottom:-4px}
 /* Court dates */
 .courtcard{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px}
 .courtcard .cc{min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -532,8 +541,8 @@ body.typing{--tabh:0px}
         <div class="calhead" id="calHead"></div>
         <div class="calgrid" id="calGrid" style="margin-top:4px"></div>
       </div>
-      <div class="cal-legend"><span><i class="sw-box"></i>Work day</span><span><i class="tg ot">OT</i>Overtime</span><span><i class="tg sw">SW</i>Shift swap</span><span><i class="tg ct">CT</i>Comp time</span><span><i class="tg off">OFF</i>Took off</span><span><i class="tg cr">CRT</i>Court</span><span><b class="tg lg">5</b>Entries logged</span></div>
-      <p class="hint">Tap any day to see what you logged that shift, fix an entry, or mark overtime.</p>
+      <div class="cal-legend"><span><i class="sw-box"></i>Work day</span><span><i class="tg ot">OT</i>Overtime</span><span><i class="tg sw">SW</i>Shift swap</span><span><i class="tg ct">CT</i>Comp time</span><span><i class="tg vac">VAC</i>Vacation</span><span><i class="tg sk">SICK</i>Sick</span><span><i class="tg off">OFF</i>Took off</span><span><i class="tg cr">CRT</i>Court</span><span><b class="tg lg">5</b>Entries logged</span></div>
+      <p class="hint">Tap any day to see what you logged that shift, fix an entry, mark overtime, or mark a vacation or sick day.</p>
 
       <section>
         <div class="month"><h2>Court dates</h2><button class="ghost" id="courtNew" type="button">Add a subpoena</button></div>
@@ -551,6 +560,13 @@ body.typing{--tabh:0px}
         </div>
         <div class="big3" id="otBig"></div>
         <div class="list otsum" id="otList" style="margin-top:8px"></div>
+      </section>
+
+      <section>
+        <div class="month"><h2>Sick &amp; vacation</h2><button class="ghost" id="leaveEdit" type="button">Set up</button></div>
+        <p class="hint" id="leaveEmpty" style="margin:0">Put in how many vacation and sick hours you have and how many you earn each payday. Then mark days off as Vacation or Sick on the calendar, and PatrolHQ shows what you have left.</p>
+        <div class="leave2" id="leaveBig"></div>
+        <div class="list otsum" id="leaveList" style="margin-top:8px"></div>
       </section>
 
       <details id="rotBox">
@@ -706,7 +722,7 @@ body.typing{--tabh:0px}
     <div><label id="dayKindLabel">What was this day?</label><div class="choice" id="dayKinds" style="margin-top:4px"></div></div>
     <div class="cal-fields" id="dayHoursWrap"><label for="dayHours" id="dayHoursLabel">Hours<input class="cal-in" id="dayHours" inputmode="decimal" maxlength="5"></label></div>
     <div id="dayWithWrap"><label for="dayWith">Swapped with (optional)</label><input id="dayWith" maxlength="40" autocapitalize="words" placeholder="Who you swapped with"></div>
-    <div id="dayOffWrap"><label for="dayOff">Why were you off?</label><select id="dayOff"><option value="comp">Comp day</option><option value="vacation">Vacation</option><option value="sick">Sick</option><option value="holiday">Holiday</option><option value="swap">Swapped away</option><option value="other">Other</option></select></div>
+    <div id="dayOffWrap"><label for="dayOff">Why were you off?</label><select id="dayOff"><option value="comp">Comp day</option><option value="vacation">Vacation</option><option value="sick">Sick</option><option value="holiday">Holiday</option><option value="swap">Swapped away</option><option value="other">Other</option></select><p class="hint" id="dayLeaveHint" style="margin:6px 0 0" hidden></p></div>
     <div class="cal-fields"><label for="dayXot">Extra overtime hours (held over, court, detail)<input class="cal-in" id="dayXot" inputmode="decimal" maxlength="5" placeholder="0"></label></div>
     <div><label>Court</label><div class="list courts" id="dayCourts" style="margin-top:4px"></div></div>
     <div class="acts-row" style="margin-top:0"><button class="ghost" id="dayCourtAdd" type="button">Add a subpoena</button></div>
@@ -751,6 +767,36 @@ body.typing{--tabh:0px}
 </div>
 
 
+<div class="modal" id="leaveBox" hidden>
+  <form id="leaveForm" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="leaveTitle">
+    <h3 id="leaveTitle">Sick &amp; vacation</h3>
+    <p class="hint" style="margin:0">Your paystub or payroll page usually shows these numbers. Come back here any time to fix them if they drift from what payroll says.</p>
+    <div class="lv-sec">Vacation</div>
+    <div class="cal-fields">
+      <label for="lvVacBal">Hours you have now<input class="cal-in" id="lvVacBal" inputmode="decimal" maxlength="7" placeholder="0"></label>
+      <label for="lvVacEarn">Hours you earn each payday<input class="cal-in" id="lvVacEarn" inputmode="decimal" maxlength="6" placeholder="0"></label>
+      <label for="lvVacMax">Most you can build up (optional)<input class="cal-in" id="lvVacMax" inputmode="decimal" maxlength="7" placeholder="No limit"></label>
+    </div>
+    <div class="lv-sec">Sick</div>
+    <div class="cal-fields">
+      <label for="lvSickBal">Hours you have now<input class="cal-in" id="lvSickBal" inputmode="decimal" maxlength="7" placeholder="0"></label>
+      <label for="lvSickEarn">Hours you earn each payday<input class="cal-in" id="lvSickEarn" inputmode="decimal" maxlength="6" placeholder="0"></label>
+      <label for="lvSickMax">Most you can build up (optional)<input class="cal-in" id="lvSickMax" inputmode="decimal" maxlength="7" placeholder="No limit"></label>
+    </div>
+    <div class="lv-sec">Payday</div>
+    <div class="cal-fields">
+      <label for="lvPer">How often you get paid<select id="lvPer"><option value="2w">Every 2 weeks</option><option value="w">Every week</option><option value="sm">Twice a month (15th and last day)</option><option value="m">Once a month</option></select></label>
+      <label for="lvNext" id="lvNextL">Your next payday<input class="cal-in" id="lvNext" type="date"></label>
+    </div>
+    <p class="err" id="leaveErr" hidden></p>
+    <div class="acts">
+      <button class="ghost danger" type="button" id="leaveDel" style="margin-right:auto">Remove</button>
+      <button class="ghost" type="button" id="leaveCancel">Cancel</button>
+      <button class="btn" type="submit">Save</button>
+    </div>
+  </form>
+</div>
+
 <div class="modal" id="courtBox" hidden>
   <form id="courtForm" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="courtTitle">
     <h3 id="courtTitle">Subpoena</h3>
@@ -792,7 +838,7 @@ body.typing{--tabh:0px}
 
 <script>
 "use strict";
-const APP_VERSION = "5.6.1";
+const APP_VERSION = "5.7.0";
 
 /* ---------- Categories. Never rename a key: stats are stored by key. ---------- */
 const CATS = [
@@ -1256,6 +1302,7 @@ document.addEventListener("keydown", e=>{
   if (!$("deptBox").hidden) closeDept();
   if (!$("entryBox").hidden) return closeEntry();
   if (!$("courtBox").hidden) return closeCourt();
+  if (!$("leaveBox").hidden) return closeLeave();
   if (!$("citeBox").hidden) return closeCite();
   if (!$("offBox").hidden) return closeOff();
   if (!$("dayBox").hidden) closeDay();
@@ -1337,6 +1384,7 @@ $("restoreFile").addEventListener("change", async e=>{
       for (const [k,v] of Object.entries(cd.days)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v && typeof v==="object" && !C.days[k]) C.days[k] = v;
       for (const [k,v] of Object.entries(cd.court||{})) if (v && /^\d{4}-\d{2}-\d{2}$/.test(v.date||"") && !C.court[k]) C.court[k] = v;
       if (!C.cite && cd.cite && /^\d{4}-\d{2}-\d{2}$/.test(cd.cite.date||"")) C.cite = cd.cite;
+      if (!LV() && cd.leave && typeof cd.leave==="object" && /^\d{4}-\d{2}-\d{2}$/.test(cd.leave.asOf||"")) C.leave = cd.leave;
       Object.assign(C.asked, cd.asked||{});
     }
     if (save() && saveNotes() && saveCal()){
@@ -2488,19 +2536,19 @@ function renderCal(){
     if (d.kind==="ot") tags.push(["ot","OT"]);
     if (d.kind==="swap") tags.push(["sw","SW"]);
     if (d.kind==="comp") tags.push(["ct","CT"]);
-    if (d.kind==="off") tags.push(["off","OFF"]);
+    if (d.kind==="off") tags.push(d.off==="vacation" ? ["vac","VAC"] : d.off==="sick" ? ["sk","SICK"] : ["off","OFF"]);
     if (d.xot && d.kind!=="ot") tags.push(["ot","+"+r4(d.xot)]);
     const nc = courtsOn(k).length; if (nc) tags.push(["cr","CRT"]);
     const nl = (byDay[k]||[]).length; if (nl) tags.push(["lg", String(nl)]);
     b.innerHTML = `<span class="n"></span><span class="tags"></span>`;
     b.querySelector(".n").textContent = n;
     const tw = b.querySelector(".tags"); for (const [c,t] of tags){ const i=document.createElement("i"); i.className="tg "+c; i.textContent=t; tw.appendChild(i); }
-    const what = [d.kind ? (d.kind==="off" ? "took off" : KIND[d.kind]) : (sched ? "work day" : "day off"), nc ? "court" : "", nl ? nl+" entries logged" : ""].filter(Boolean).join(", ");
+    const what = [d.kind ? (d.kind==="off" ? (d.off==="vacation" ? "vacation day" : d.off==="sick" ? "sick day" : "took off") : KIND[d.kind]) : (sched ? "work day" : "day off"), nc ? "court" : "", nl ? nl+" entries logged" : ""].filter(Boolean).join(", ");
     b.setAttribute("aria-label", dParse(k).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})+", "+what);
     b.addEventListener("click", ()=>openDay(k));
     g.appendChild(b);
   }
-  renderOT(); renderCourts(); renderCite();
+  renderOT(); renderLeave(); renderCourts(); renderCite();
   const r = C.rot;
   $("rotNow").textContent = r ? `${r.name}. ${r.ds||""} ${r.hrs ? r.hrs+"-hour shifts" : ""}${r.start ? " starting at "+r.start : ""}.` : "";
 }
@@ -2534,6 +2582,142 @@ $("calPrev").addEventListener("click", ()=>{ calMonth = shiftMonth(calMonth,-1);
 $("calNext").addEventListener("click", ()=>{ calMonth = shiftMonth(calMonth,1); otYear = +calMonth.slice(0,4); renderCal(); });
 $("otPrev").addEventListener("click", ()=>{ otYear--; renderOT(); });
 $("otNext").addEventListener("click", ()=>{ otYear++; renderOT(); });
+
+/* ---------- Sick and vacation time ----------
+   Kept in the calendar store as C.leave = {v:1, asOf, per, next, vacation:{bal,earn,max}, sick:{bal,earn,max}}.
+   bal is what you had on asOf, before that day's leave and after that day's payday. Paydays after asOf add earn
+   (never past max, when one is set); vacation or sick days marked on the calendar from asOf on take their hours off.
+   Days marked before asOf are already counted in bal. Changing the setup puts in today's balance, so it never counts twice. */
+var LV_NAME = {vacation:"vacation", sick:"sick"};
+var PER_NAME = {w:"every week", "2w":"every 2 weeks", sm:"twice a month", m:"once a month"};
+function LV(){ const l = C && C.leave; return l && typeof l==="object" && /^\d{4}-\d{2}-\d{2}$/.test(l.asOf||"") && PER_NAME[l.per] ? l : null; }
+var r2 = h => Math.round(h*100)/100;
+var fmtL = h => { const v = r2(+h||0); return v + (Math.abs(v)===1 ? " hr" : " hrs"); };
+// Hours typed in a setup box: "" when empty, otherwise a number from 0 to 9999.
+function numL(v){ const t = String(v||"").replace(",",".").replace(/[^0-9.]/g,""); if (!t) return ""; const n = parseFloat(t); return isFinite(n) ? Math.min(r2(n), 9999) : ""; }
+function leaveHrs(d){ return +d.hours || (C.rot && C.rot.hrs) || 12; }
+function lastDay(y,m){ return new Date(y,m,0).getDate(); }
+function ymd(y,m,d){ return y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0"); }
+// Paydays after `from` up to and including `to` (both "YYYY-MM-DD").
+function paydays(l, from, to){
+  const out = []; if (to <= from) return out;
+  if (l.per==="w" || l.per==="2w"){
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(l.next||"")) return out;
+    const step = l.per==="w" ? 7 : 14, a = dNum(l.next);
+    let n = Math.floor((dNum(from) - a)/step) + 1;
+    for (let i=0; i<3000; i++, n++){ const k = dAdd(l.next, n*step); if (k > to) break; if (k > from) out.push(k); }
+    return out;
+  }
+  const dom = l.per==="m" && /^\d{4}-\d{2}-\d{2}$/.test(l.next||"") ? +l.next.slice(8,10) : 0;
+  let y = +from.slice(0,4), m = +from.slice(5,7);
+  for (let i=0; i<1200; i++){
+    const last = lastDay(y,m);
+    const days = l.per==="sm" ? [15, last] : [Math.min(dom||1, last)];
+    for (const d of days){ const k = ymd(y,m,d); if (k > from && k <= to) out.push(k); }
+    if (ymd(y,m,1) > to) break;
+    m++; if (m>12){ m=1; y++; }
+  }
+  return out;
+}
+function leaveDays(type){ return Object.entries(C.days).filter(([,d])=>d && d.kind==="off" && d.off===type).map(([k,d])=>[k, leaveHrs(d)]).sort((a,b)=>a[0].localeCompare(b[0])); }
+// Balance with paydays through `to` and leave days through `usedTo` (defaults to `to`).
+function leaveBal(type, to, usedTo){
+  const l = LV(); if (!l) return 0; const t = l[type] || {}; usedTo = usedTo || to;
+  const ev = [];
+  for (const k of paydays(l, l.asOf, to)) ev.push([k, 1, +t.earn||0]);
+  for (const [k,h] of leaveDays(type)) if (k >= l.asOf && k <= usedTo) ev.push([k, 0, h]);
+  ev.sort((a,b)=>a[0].localeCompare(b[0]) || a[1]-b[1]);
+  let bal = +t.bal||0; const max = +t.max||0;
+  for (const [,add,h] of ev){
+    if (!add) bal -= h;
+    else bal = max ? Math.max(bal, Math.min(bal+h, max)) : bal+h;
+  }
+  return r2(bal);
+}
+function nextPayday(l){ const today = dk(new Date()); return paydays(l, today, dAdd(today, 70))[0] || null; }
+function usedIn(type, year){ return r2(leaveDays(type).filter(([k])=>k.startsWith(year)).reduce((a,[,h])=>a+h, 0)); }
+
+function renderLeave(){
+  const l = LV(), big = $("leaveBig"), L = $("leaveList");
+  $("leaveEdit").textContent = l ? "Change" : "Set up";
+  $("leaveEmpty").hidden = !!l; big.hidden = !l; L.hidden = !l;
+  big.innerHTML = ""; L.innerHTML = "";
+  if (!l) return;
+  const today = dk(new Date());
+  for (const type of ["vacation","sick"]){
+    const now = leaveBal(type, today), t = l[type] || {};
+    const fut = leaveDays(type).filter(([k])=>k > today && k >= l.asOf).pop();
+    const box = document.createElement("div"); if (now < 0) box.className = "short";
+    box.innerHTML = "<small></small><b></b><span class=\"sub\"></span>";
+    box.querySelector("small").textContent = (type==="vacation" ? "Vacation" : "Sick")+" left";
+    box.querySelector("b").textContent = fmtL(now);
+    const lines = [];
+    if (fut){ const after = leaveBal(type, fut[0]); lines.push("After the days you've marked (through "+cDay(fut[0])+"): "+fmtL(after)); if (after < 0) box.className = "short"; }
+    if (now < 0) lines.push("That's more than you have.");
+    if (t.max && now >= t.max) lines.push("At the most you can build up, so you're not earning more right now.");
+    box.querySelector(".sub").textContent = lines.join(" ");
+    big.appendChild(box);
+  }
+  const np = nextPayday(l), yr = String(new Date().getFullYear());
+  const rows = [
+    ["Next payday", np ? cDay(np) : "—"],
+    ["You earn "+PER_NAME[l.per], fmtL(l.vacation&&l.vacation.earn)+" vac · "+fmtL(l.sick&&l.sick.earn)+" sick"],
+    ["Used in "+yr, fmtL(usedIn("vacation", yr))+" vac · "+fmtL(usedIn("sick", yr))+" sick"],
+    ["Balance put in", cDay(l.asOf)],
+  ];
+  for (const [a,b] of rows){
+    const r = document.createElement("div"); r.className = "row"; r.innerHTML = "<span></span><b></b>";
+    r.querySelector("span").textContent = a; r.querySelector("b").textContent = b; L.appendChild(r);
+  }
+}
+
+function leavePerText(){ const sm = $("lvPer").value==="sm"; $("lvNextL").hidden = sm; }
+function openLeave(){
+  const l = LV(), today = dk(new Date()), y = dAdd(today, -1);
+  for (const [type, p] of [["vacation","Vac"],["sick","Sick"]]){
+    const t = (l && l[type]) || {};
+    // Prefill with what you have today (leave marked for today not taken out yet), so saving never counts a day twice.
+    $("lv"+p+"Bal").value = l ? String(leaveBal(type, today, y)) : "";
+    $("lv"+p+"Earn").value = t.earn ? String(t.earn) : "";
+    $("lv"+p+"Max").value = t.max ? String(t.max) : "";
+  }
+  $("lvPer").value = l ? l.per : "2w";
+  $("lvNext").value = l ? (nextPayday(l) || l.next || "") : "";
+  $("leaveDel").hidden = !l; $("leaveDel").textContent = "Remove"; $("leaveDel").classList.remove("armed");
+  $("leaveErr").hidden = true; leavePerText();
+  $("leaveBox").hidden = false;
+}
+function closeLeave(){ $("leaveBox").hidden = true; }
+$("leaveEdit").addEventListener("click", openLeave);
+$("leaveCancel").addEventListener("click", closeLeave);
+$("leaveBox").addEventListener("click", e=>{ if (e.target.id==="leaveBox") closeLeave(); });
+$("lvPer").addEventListener("change", leavePerText);
+$("leaveDel").addEventListener("click", ()=>{
+  const b = $("leaveDel");
+  if (!b.classList.contains("armed")){ b.classList.add("armed"); b.textContent = "Remove?"; setTimeout(()=>{ b.classList.remove("armed"); b.textContent = "Remove"; }, 3000); return; }
+  const old = C.leave; delete C.leave;
+  if (!saveCal()){ C.leave = old; return; }
+  closeLeave(); renderCal(); toast("Sick and vacation tracking removed. Days you marked stay on the calendar.");
+});
+$("leaveForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const err = t=>{ $("leaveErr").textContent = t; $("leaveErr").hidden = false; };
+  const per = $("lvPer").value, next = $("lvNext").value;
+  if (per!=="sm" && !/^\d{4}-\d{2}-\d{2}$/.test(next)) return err("Pick your next payday, so PatrolHQ knows when you earn hours.");
+  const rec = {v:1, asOf:dk(new Date()), per};
+  if (per!=="sm") rec.next = next;
+  let any = false;
+  for (const [type, p] of [["vacation","Vac"],["sick","Sick"]]){
+    const bal = numL($("lv"+p+"Bal").value), earn = numL($("lv"+p+"Earn").value), max = numL($("lv"+p+"Max").value);
+    if (bal!=="" || earn!=="") any = true;
+    const t = {bal: bal===""?0:bal, earn: earn===""?0:earn}; if (max) t.max = max;
+    rec[type] = t;
+  }
+  if (!any) return err("Put in at least one balance or the hours you earn.");
+  const old = C.leave; C.leave = rec;
+  if (!saveCal()){ C.leave = old; return; }
+  closeLeave(); renderCal(); toast(old ? "Sick and vacation updated." : "Sick and vacation saved. Mark days off on the calendar and they come out of it.");
+});
 
 /* ---------- Rotation setup ---------- */
 function calPane(p){ $("setPick").hidden = p!=="pick"; $("setCustom").hidden = p!=="custom"; $("setAlign").hidden = p!=="align"; $("calMain").hidden = p!=="main"; window.scrollTo(0,0); }
@@ -2640,12 +2824,23 @@ function drawDayKinds(){
     box.appendChild(b);
   }
   const worked = dayKind==="ot"||dayKind==="swap"||dayKind==="comp";
-  $("dayHoursWrap").hidden = !worked;
-  $("dayHoursLabel").firstChild.textContent = dayKind==="ot" ? "Overtime hours" : dayKind==="comp" ? "Comp hours earned" : "Hours worked";
-  if (worked && !$("dayHours").value) $("dayHours").value = (C.rot && C.rot.hrs) || 12;
+  const lt = offLeave();
+  $("dayHoursWrap").hidden = !worked && !lt;
+  $("dayHoursLabel").firstChild.textContent = lt ? "Hours taken off" : dayKind==="ot" ? "Overtime hours" : dayKind==="comp" ? "Comp hours earned" : "Hours worked";
+  if ((worked || lt) && !$("dayHours").value) $("dayHours").value = (C.rot && C.rot.hrs) || 12;
   $("dayWithWrap").hidden = dayKind!=="swap";
   $("dayOffWrap").hidden = dayKind!=="off";
+  const hint = $("dayLeaveHint"); hint.hidden = !lt;
+  if (lt){
+    const l = LV(), nm = LV_NAME[lt];
+    if (!l) hint.textContent = "Set up Sick & vacation on the Calendar page and these hours come out of your "+nm+" time.";
+    else if (dayKey < l.asOf) hint.textContent = "This day is before "+cDay(l.asOf)+", when you put in your balance, so it's already counted there.";
+    else hint.textContent = "These hours come out of your "+nm+" time. You have "+fmtL(leaveBal(lt, dk(new Date())))+" of "+nm+" time left today.";
+  }
 }
+// "vacation" or "sick" when the day being edited is a day taken off as vacation or sick, otherwise "".
+function offLeave(){ const v = $("dayOff").value; return dayKind==="off" && (v==="vacation"||v==="sick") ? v : ""; }
+$("dayOff").addEventListener("change", drawDayKinds);
 function drawDayLogs(){
   const list = (logsByDay()[dayKey]||[]).sort((a,b)=>a.at.localeCompare(b.at));
   const L = $("dayLogs"); L.innerHTML = "";
@@ -2683,7 +2878,7 @@ $("dayForm").addEventListener("submit", e=>{
   const hrs = numIn($("dayHours").value);
   if (prev && prev.kind===dayKind && prev.auto && hrs===r4(prev.hours||0)) d.auto = true; else delete d.auto;
   d.kind = dayKind || undefined; if (!d.kind) delete d.kind;
-  if (worked) d.hours = hrs || (C.rot&&C.rot.hrs) || 12; else delete d.hours;
+  if (worked || offLeave()) d.hours = hrs || (C.rot&&C.rot.hrs) || 12; else delete d.hours;
   if (dayKind==="swap") { const w = $("dayWith").value.replace(/\s+/g," ").trim().slice(0,40); if (w) d.with = w; else delete d.with; } else delete d.with;
   if (dayKind==="off") d.off = $("dayOff").value; else delete d.off;
   const x = numIn($("dayXot").value); if (x) d.xot = x; else delete d.xot;
