@@ -729,6 +729,7 @@ body.typing{--tabh:0px}
     <div><label>Logged that shift</label><div class="list dlogs" id="dayLogs" style="margin-top:4px"></div></div>
     <div class="acts-row" style="margin-top:0"><button class="ghost" id="dayAdd" type="button">Add an entry</button></div>
     <div class="acts">
+      <button class="ghost danger" type="button" id="dayClear" style="margin-right:auto">Clear day</button>
       <button class="ghost" type="button" id="dayCancel">Cancel</button>
       <button class="btn" type="submit">Done</button>
     </div>
@@ -838,7 +839,7 @@ body.typing{--tabh:0px}
 
 <script>
 "use strict";
-const APP_VERSION = "5.7.0";
+const APP_VERSION = "5.7.1";
 
 /* ---------- Categories. Never rename a key: stats are stored by key. ---------- */
 const CATS = [
@@ -2865,10 +2866,23 @@ function openDay(k){
   $("dayOff").value = d.off || "comp";
   $("dayXot").value = d.xot ? r4(d.xot) : "";
   drawDayKinds(); drawDayLogs(); drawDayCourts();
+  // Clear day takes off what was marked (overtime, swap, comp, vacation, sick, took off, extra hours). Entries and court dates stay; they have their own Edit.
+  $("dayClear").hidden = !(d.kind || d.xot); $("dayClear").textContent = "Clear day"; $("dayClear").classList.remove("armed");
   $("dayBox").hidden = false;
 }
 function closeDay(){ $("dayBox").hidden = true; dayKey = null; }
 $("dayCancel").addEventListener("click", closeDay);
+$("dayClear").addEventListener("click", ()=>{
+  const b = $("dayClear"); if (!dayKey) return;
+  if (!b.classList.contains("armed")){ b.classList.add("armed"); b.textContent = "Tap again to clear"; setTimeout(()=>{ b.classList.remove("armed"); b.textContent = "Clear day"; }, 3000); return; }
+  const prev = C.days[dayKey]; if (!prev) return closeDay();
+  const lt = prev.kind==="off" && (prev.off==="vacation"||prev.off==="sick") ? prev.off : "";
+  const back = lt && LV() && dayKey >= LV().asOf ? leaveHrs(prev) : 0;
+  delete C.days[dayKey];
+  if (!saveCal()){ C.days[dayKey] = prev; return; }
+  closeDay(); renderCal(); render();
+  toast(back ? "Day cleared. "+fmtL(back)+" went back into your "+LV_NAME[lt]+" time." : "Day cleared.");
+});
 $("dayBox").addEventListener("click", e=>{ if (e.target.id==="dayBox") closeDay(); });
 $("dayForm").addEventListener("submit", e=>{
   e.preventDefault(); if (!dayKey) return;
