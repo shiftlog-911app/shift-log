@@ -1,6 +1,6 @@
 // PatrolHQ offline cache (cache names keep the old "dutylog-" prefix on purpose). Bump RELEASE on every release so phones pick up the new files.
 // The same file serves the main app and the beta copy in /beta/; each keeps its own cache.
-const RELEASE = "5.7.1";
+const RELEASE = "5.8.0";
 const SCOPE = new URL(self.registration.scope).pathname;
 const CHANNEL = SCOPE.endsWith("/beta/") ? "beta" : "main";
 const PREFIX = "dutylog-" + CHANNEL + "-";
@@ -25,7 +25,8 @@ self.addEventListener("fetch", e => {
   if (CHANNEL === "main" && url.pathname.startsWith(SCOPE + "beta/")) return; // beta has its own worker
   if (req.mode === "navigate") {
     // Page: try the network for updates, fall back to the saved copy when offline.
-    e.respondWith(fetch(req).then(res => {
+    // "no-cache" checks with the server each time, so a fresh page arrives right after an update.
+    e.respondWith(fetch(req.url, {cache: "no-cache", credentials: "same-origin"}).then(res => {
       const copy = res.clone(); caches.open(VERSION).then(c => c.put("./index.html", copy)); return res;
     }).catch(() => caches.match("./index.html").then(r => r || caches.match("./"))));
     return;

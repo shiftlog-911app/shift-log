@@ -104,6 +104,7 @@ section h2{font-family:var(--display);font-weight:600;font-size:15px;letter-spac
 .ghost.armed{border-color:var(--warn);color:var(--warn)}
 .toast{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:14px;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.25)}
 .toast button{background:none;border:0;color:var(--accent);font-weight:600}
+.updbar{position:fixed;z-index:29;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:12px 18px;font:inherit;font-size:15px;font-weight:600;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.3);cursor:pointer}
 .modal{position:fixed;inset:0;z-index:20;background:rgba(10,13,17,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .modal form{width:100%;max-width:520px;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 .modal h3{margin:0;font-family:var(--display);font-weight:700;font-size:24px;letter-spacing:.03em;text-transform:uppercase}
@@ -835,11 +836,12 @@ body.typing{--tabh:0px}
   </form>
 </div>
 
+<button class="updbar" id="updBar" type="button" hidden>Update ready. Tap to refresh.</button>
 <div class="toast" id="toast" hidden role="status"><span id="toastMsg"></span><button id="toastUndo" type="button" hidden>Undo</button></div>
 
 <script>
 "use strict";
-const APP_VERSION = "5.7.1";
+const APP_VERSION = "5.8.0";
 
 /* ---------- Categories. Never rename a key: stats are stored by key. ---------- */
 const CATS = [
@@ -1867,8 +1869,48 @@ document.addEventListener("visibilitychange", ()=>{ if (!document.hidden){ S = l
 setInterval(()=>{ if (!document.hidden) render(); }, 60000); // roll the month over if left open
 
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+/* ---------- Updates without closing the app ----------
+   The app looks for a new version when it opens, when it comes back on screen, and every 30 minutes.
+   Right after opening or coming back, with nothing being typed or edited, it refreshes by itself.
+   Otherwise it shows "Update ready. Tap to refresh." so nothing half-typed is ever lost.
+   Everything saves as you go, so a refresh never loses saved data. Keep RELEASE in sw.js equal to APP_VERSION. */
+var UPD = {ready:false, seenAt:Date.now(), reg:null};
+function midEntry(){
+  if ([...document.querySelectorAll(".modal")].some(m=>!m.hidden)) return true;
+  const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+  if ($("say") && $("say").value.trim()) return true;
+  if (C && C.rot && ["setPick","setCustom","setAlign"].some(id=>$(id) && !$(id).hidden)) return true; // changing the rotation
+  return false;
+}
+function doUpdate(){ try { sessionStorage.setItem("phq-upd", String(Date.now())); } catch(e){} location.reload(); }
+function quietUpdate(){
+  let last = 0; try { last = +sessionStorage.getItem("phq-upd")||0; } catch(e){}
+  if (Date.now()-UPD.seenAt < 15000 && Date.now()-last > 60000 && !midEntry()){ doUpdate(); return true; }
+  return false;
+}
+function updateReady(){
+  UPD.ready = true;
+  if (!quietUpdate()) $("updBar").hidden = false;
+}
+$("updBar").addEventListener("click", doUpdate);
+async function checkUpdate(){
+  if (UPD.reg) UPD.reg.update().catch(()=>{});
+  try {
+    const r = await fetch("sw.js", {cache:"no-store"}); if (!r.ok) return;
+    const m = (await r.text()).match(/RELEASE\s*=\s*"([^"]+)"/);
+    if (m && m[1] !== APP_VERSION) updateReady();
+  } catch(e){} // offline: try again later
+}
 if ("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost" || location.hostname==="127.0.0.1")){
-  navigator.serviceWorker.register("sw.js").catch(()=>{});
+  const hadOne = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).then(r=>{ UPD.reg = r; checkUpdate(); }).catch(()=>{});
+  navigator.serviceWorker.addEventListener("controllerchange", ()=>{ if (hadOne) updateReady(); });
+  document.addEventListener("visibilitychange", ()=>{
+    if (document.hidden) return;
+    UPD.seenAt = Date.now();
+    if (UPD.ready) { if (!quietUpdate()) $("updBar").hidden = false; } else checkUpdate();
+  });
+  setInterval(()=>{ if (!document.hidden) checkUpdate(); }, 30*60*1000);
 }
 
 /* ---------- Printable monthly report ----------
